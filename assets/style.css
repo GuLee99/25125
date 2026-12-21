@@ -164,10 +164,26 @@ body [data-b="feedback"] .contribute a.btn {
 /* Local timeline: cards alternate along one axis, including after filtering. */
 .archive-axis.r2 {
   --axis-ink: #768a7b;
-  --axis-gap: clamp(22px, 4vw, 52px);
+  --axis-gap: clamp(12px, 1.5vw, 20px);
+  --axis-title-size: 27.6px;
+  --axis-date-size: 34.8px;
+  --axis-photo-width: 82%;
+  --axis-accent: #8a531d;
+  --axis-title-ink: #264c71;
+  --axis-note-ink: #386047;
+  --axis-node-size: 13px;
+  --axis-node-y: calc(var(--axis-date-size) * .575);
   position: relative;
   border: 0;
   padding: 0;
+}
+.archive-axis .row[data-axis-priority="1"] {
+  --axis-title-size: 32.2px; --axis-date-size: 40.6px; --axis-photo-width: 100%;
+  --axis-accent: #a13724; --axis-title-ink: #493064; --axis-note-ink: #20615b; --axis-node-size: 17px;
+}
+.archive-axis .row[data-axis-priority="3"] {
+  --axis-title-size: 18.4px; --axis-date-size: 23.2px; --axis-photo-width: 64%;
+  --axis-accent: #706037; --axis-title-ink: #42556a; --axis-note-ink: #526e61; --axis-node-size: 10px;
 }
 .archive-axis:has(>.row:not([hidden]))::before {
   content: "";
@@ -179,56 +195,80 @@ body [data-b="feedback"] .contribute a.btn {
 .archive-axis.r2 > .row {
   display: grid;
   grid-template-columns: minmax(0,1fr) calc(2 * var(--axis-gap)) minmax(0,1fr);
-  padding: 0 0 clamp(16px, 2.5vw, 32px);
+  padding: 0;
+  margin-block-end: clamp(16px, 2.5vw, 32px);
   border: 0;
 }
 .archive-axis.r2 > .row[hidden] { display: none !important; }
 .archive-axis.r2 > .row::before {
   content: "";
   position: absolute;
-  top: 26px;
+  top: var(--axis-node-y);
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 13px;
-  height: 13px;
+  width: var(--axis-node-size);
+  height: var(--axis-node-size);
   border: 2px solid #f8f5eb;
   border-radius: 50%;
-  background: #96513c;
+  background: var(--axis-accent);
   pointer-events: none;
   z-index: 1;
 }
 .archive-axis > .row::after {
   content: "";
   position: absolute;
-  top: 26px;
-  width: var(--axis-gap);
+  top: var(--axis-node-y);
+  width: calc(var(--axis-gap) - 5px);
   left: calc(50% - var(--axis-gap));
   border-top: 1px solid var(--axis-ink);
   pointer-events: none;
 }
 .archive-axis > .row:nth-child(even of .row:not([hidden]))::after { left: 50%; }
-.archive-axis .axis-card {
-  grid-column: 1;
-  min-width: 0;
-  padding: 14px clamp(14px, 2.3vw, 28px) 18px;
-  border: 1px solid #bac2b6;
-  border-radius: 3px;
-  background: color-mix(in srgb, #fffdf6 93%, transparent);
+.archive-axis .axis-pair {
+  grid-column: 1; display: grid; min-width: 0; align-items: start;
 }
-.archive-axis > .row:nth-child(even of .row:not([hidden])) .axis-card { grid-column: 3; }
-.archive-axis .axis-date { margin: 0; color: #814630; font-variant-numeric: tabular-nums; }
-.archive-axis .axis-meta { margin: 8px 0 0; opacity: .8; }
-.archive-axis .axis-meta:empty { display: none; }
+.archive-axis > .row:nth-child(even of .row:not([hidden])) .axis-pair { grid-column: 3; }
+.archive-axis .axis-pair.axis-has-photo { display: contents; }
+.archive-axis .axis-has-photo .axis-card { grid-column: 1; grid-row: 1; }
+.archive-axis > .row:nth-child(even of .row:not([hidden])) .axis-has-photo .axis-card { grid-column: 3; }
+/* The unpadded row centers the marker on the actual image, whatever its aspect ratio. */
+.archive-axis > .row:has(.axis-photo) { --axis-node-y: 50%; }
+.archive-axis .axis-photo {
+  grid-column: 3; grid-row: 1; justify-self: start; align-self: center;
+  width: var(--axis-photo-width); min-width: 0; margin: 0;
+}
+.archive-axis > .row:nth-child(even of .row:not([hidden])) .axis-photo { grid-column: 1; justify-self: end; }
+.archive-axis .axis-has-photo .axis-card { align-self: center; }
+.archive-axis .axis-photo a { display: block; }
+.archive-axis .axis-card {
+  min-width: 0; width: min(100%, 27rem); justify-self: end; text-align: end;
+  align-self: start; padding: 0;
+  border: 0; background: transparent;
+}
+.archive-axis .axis-card h2 { margin: .16em 0 0; padding: 0; border: 0; font-size: var(--axis-title-size); line-height: 1.2; color: var(--axis-title-ink); overflow-wrap: anywhere; }
+.archive-axis .axis-priority-picker { display: none; }
+.archive-axis > .row:nth-child(even of .row:not([hidden])) .axis-card { justify-self: start; text-align: start; }
+.archive-axis .axis-card small { font-size: .56em; white-space: nowrap; vertical-align: middle; }
+.archive-axis .axis-photo img { display: block; width: 100%; height: auto; }
+.archive-axis .axis-date { margin: 0; color: var(--axis-accent); font-size: var(--axis-date-size); line-height: 1.15; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.archive-axis .axis-meta { margin: 8px 0 0; color: var(--axis-note-ink); }
+.archive-axis .axis-meta:empty, .archive-axis .axis-note:empty { display: none; }
+.archive-axis .axis-note { margin: 7px 0 0; font-size: .92em; line-height: 1.55; white-space: pre-line; color: var(--axis-note-ink); }
 .axis-empty { padding: 14px 18px; border-inline-start: 2px solid #768a7b; }
 @media (max-width: 720px), (max-width: 960px) and (pointer: coarse) {
-  .archive-axis.r2 { --axis-gap: 24px; }
+  .archive-axis.r2 { --axis-gap: 16px; }
   .archive-axis:has(>.row:not([hidden]))::before { left: 7px; }
   .archive-axis.r2 > .row { grid-template-columns: calc(7px + var(--axis-gap)) minmax(0,1fr); }
   .archive-axis.r2 > .row::before,
   .archive-axis.r2 > .row:nth-child(even of .row:not([hidden]))::after,
   .archive-axis.r2 > .row::after { left: 7px; }
-  .archive-axis.r2 > .row .axis-card,
-  .archive-axis.r2 > .row:nth-child(even of .row:not([hidden])) .axis-card { grid-column: 2; }
+  .archive-axis.r2 > .row .axis-pair,
+  .archive-axis.r2 > .row:nth-child(even of .row:not([hidden])) .axis-pair { grid-column: 2; }
+  .archive-axis.r2 > .row .axis-pair.axis-has-photo { display: grid; grid-template-columns: minmax(0,1fr); }
+  .archive-axis.r2 > .row .axis-pair .axis-card,
+  .archive-axis.r2 > .row:nth-child(even of .row:not([hidden])) .axis-pair .axis-card { grid-column: 1; grid-row: 1; justify-self: start; text-align: start; }
+  .archive-axis.r2 .axis-photo { display: none; }
+  .archive-axis > .row:has(.axis-photo) { --axis-node-y: calc(var(--axis-date-size) * .575); }
 }
 
 /* Archive prose emphasis: leave the home badges and contribution links alone. */
