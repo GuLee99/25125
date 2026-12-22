@@ -666,7 +666,8 @@ const archiveImageAliases={
  "attachment-bd9fc1f57ab4ffc2c6cc3a6fff5a127b.jpeg": "local-GL-5003-1.jpeg",
  "attachment-ce215fed7ab5d7adf5069e25a73e35e3.png": "local-GL-5003-6.png",
  "attachment-d933c698fa5879fe0ef53aee1001324d.png": "local-GL-5003-20.png",
- "attachment-d94ee8adc1d3ed954420c929a015316e.png": "local-GL-5003-21.png"
+ "attachment-d94ee8adc1d3ed954420c929a015316e.png": "local-GL-5003-21.png",
+ "attachment-6d45e3ef8c30eeaac70a4c4e5d4135aa.png": "local-GL-7001-0.png"
 }
 if(typeof document!=='undefined'){
  for(const img of document.querySelectorAll('img[src]')){
