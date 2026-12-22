@@ -248,6 +248,7 @@ body [data-b="feedback"] .contribute a.btn {
 .archive-axis .axis-card h2 { margin: .16em 0 0; padding: 0; border: 0; font-size: var(--axis-title-size); line-height: 1.2; color: var(--axis-title-ink); overflow-wrap: anywhere; }
 .archive-axis .axis-priority-picker { display: none; }
 .archive-axis > .row:nth-child(even of .row:not([hidden])) .axis-card { justify-self: start; text-align: start; }
+.archive-axis .axis-round-title { white-space: nowrap; overflow-wrap: normal; }
 .archive-axis .axis-card small { font-size: .56em; white-space: nowrap; vertical-align: middle; }
 .archive-axis .axis-photo img { display: block; width: 100%; height: auto; }
 .archive-axis .axis-date { margin: 0; color: var(--axis-accent); font-size: var(--axis-date-size); line-height: 1.15; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -283,3 +284,19 @@ body:is([data-page="article"], [data-page="parallel"]) [data-write] strong {
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
+
+/* Local game detail embeds. */
+.match-record { display: block; width: 100%; height: clamp(660px, 115vw, 900px); border: 1px solid currentColor; background: #fff; }
+.event-matches li { margin-block: .55em; }
+
+.event-record { margin-block: .45em; }
+.event-record > summary { cursor: pointer; }
+
+.detail-record { margin-block-start: 1.5em; }
+
+.archive-back-row { display:flex; align-items:center; flex-wrap:wrap; gap:.65rem; }
+body a.archive-back { display:inline-flex; align-items:center; gap:.45em; width:fit-content; min-height:44px; max-width:100%; padding:.3em .9em; border:1px solid var(--line); border-radius:999px; background:color-mix(in srgb,var(--paper) 94%,var(--ink)); color:var(--ink); text-decoration:none; font-size:.92em; line-height:1.25; font-weight:600; white-space:nowrap; }
+body a.archive-back:hover { background:color-mix(in srgb,var(--paper) 88%,var(--ink)); color:var(--ink); }
+body a.archive-back:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+body .archive-back-arrow { font:inherit; font-weight:400; font-size:1.15em; }
+body .archive-entry-id { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.73em; letter-spacing:.06em; color:color-mix(in srgb,var(--ink) 76%,var(--paper)); }
