@@ -519,3 +519,20 @@ html[lang=ko] body[data-page=news] .row > label[data-ko]::before {
   font-variant-numeric:lining-nums tabular-nums;
   line-height:1.5;
 }
+
+/* Runtime text wrappers must be typographically transparent:
+   the theme's generic span size otherwise shrinks the last characters by 10%. */
+body[data-page] :is(.unbroken-end,.source-word,.interface-zh,.gloss-term) {
+  font-family:inherit!important;
+  font-size:inherit!important;
+  font-weight:inherit!important;
+  font-style:inherit!important;
+  line-height:inherit!important;
+  letter-spacing:inherit!important;
+}
+body[data-page] .interface-ko {
+  font-family:var(--ko),"Batang","Noto Serif CJK KR",serif!important;
+  font-size:inherit!important;
+  font-weight:inherit!important;
+  line-height:inherit!important;
+}
