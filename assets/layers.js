@@ -622,3 +622,64 @@ if(typeof document!=='undefined'){
   wrapNumbers(root)
  }
 }
+
+// Backward-compatible names for byte-identical images in older exports.
+const archiveImageAliases={
+ "attachment-03d5ba55f4c5969b1f5a866d9cd5aec7.png": "local-GL-5002-0.png",
+ "attachment-04544bff2600cc637163bfceb7286712.png": "local-GL-5002-2.png",
+ "attachment-057b5c1a4a120d571c640f3599926b2d.png": "local-GL-5003-30.png",
+ "attachment-0a4aae4f5237c8b42046e0142c10ded3.png": "local-GL-5003-23.png",
+ "attachment-0ad7c79b0e71eed56fcd4e4514e96c14.gif": "local-GL-5003-27.gif",
+ "attachment-1d65aba1d208cea8697e2c9a069bc7e9.png": "local-GL-5003-11.png",
+ "attachment-26ee507cd71db1ac72452cb591758cee.png": "local-GL-5003-10.png",
+ "attachment-2755349d7d31b8e7dcd592935519457d.png": "local-GL-5003-2.png",
+ "attachment-2aebe7ce3990f383e4f8376cd6e7130c.png": "local-GL-5003-8.png",
+ "attachment-2c440f84b2d507d84b731401fe5188c1.png": "local-GL-5002-4.png",
+ "attachment-35749d79e59de54a752404b17259f243.png": "local-GL-5003-25.png",
+ "attachment-35d360e9284e520f8adb40b44bfaf258.png": "local-GL-5003-16.png",
+ "attachment-37a5460a566e4b854bd5d06a03363a70.png": "local-GL-5003-15.png",
+ "attachment-3b82dc48ad86f5ead2e076e3305e4276.jpeg": "local-GL-5003-0.jpeg",
+ "attachment-45f9b2da95548907310373e8138b9792.png": "local-GL-5002-6.png",
+ "attachment-4c34fb866aed8327339a2747fc20280a.png": "local-GL-5003-5.png",
+ "attachment-5cd99f1cd36f621e196d91e7bf58d4ed.png": "local-GL-5003-12.png",
+ "attachment-5fe320b7d81e8fb934e708cd4101a3c1.png": "local-GL-5002-7.png",
+ "attachment-5fe6895b49d80e99d58b19e024721e4f.png": "local-GL-5002-1.png",
+ "attachment-65cc6e1586014097a90428caf003ba28.png": "local-GL-5002-5.png",
+ "attachment-690a96eeaf9ab85d4c94a4024614c2c6.png": "local-GL-5003-4.png",
+ "attachment-69d8e8429de10dab0070ce3d72b75fc5.png": "local-GL-5002-3.png",
+ "attachment-6f10f027ded94174c38c17fc50c5f46d.png": "local-GL-5003-17.png",
+ "attachment-750eaf4987722971bf190a4c79958bd9.gif": "local-GL-5003-26.gif",
+ "attachment-7efe5249a3ecefe48f9917f311021daa.png": "local-GL-5003-28.png",
+ "attachment-8083b8f08c61d97729c138ed16fd133c.png": "local-GL-5003-29.png",
+ "attachment-842ea827a60bb5c49e1f2c0b80fab763.png": "local-GL-5003-14.png",
+ "attachment-8e0728fc8ff0b223207288217276b77e.png": "local-GL-5003-9.png",
+ "attachment-8f47528698c3a607c0d12957ac068ea7.png": "local-GL-5003-3.png",
+ "attachment-a0bc9d320b20b7a7b1199af3e85ca7f5.png": "local-GL-5003-19.png",
+ "attachment-a3a3dc7770b064a2bfa9c8652627e1fd.png": "local-GL-5003-13.png",
+ "attachment-a6fe6ad44e39adab7491c47eec087fbf.jpeg": "local-GL-5001-1.jpeg",
+ "attachment-b482d923e9ff9ca59663ce390c411ed6.png": "local-GL-5003-24.png",
+ "attachment-b54003acbeb9b6f8ac9008de9e741b3b.png": "local-GL-5003-22.png",
+ "attachment-b9661cac08c468a4a8d0891b83098c48.jpeg": "local-GL-5001-2.jpeg",
+ "attachment-b982f2355c4667cc31f68212c444bd38.jpeg": "local-GL-5001-0.jpeg",
+ "attachment-ba007f9b386912f92f5251b48dfc1515.png": "local-GL-5003-7.png",
+ "attachment-bc4a87d808b0a07a9627ae0f48d8e267.png": "local-GL-5003-18.png",
+ "attachment-bd9fc1f57ab4ffc2c6cc3a6fff5a127b.jpeg": "local-GL-5003-1.jpeg",
+ "attachment-ce215fed7ab5d7adf5069e25a73e35e3.png": "local-GL-5003-6.png",
+ "attachment-d933c698fa5879fe0ef53aee1001324d.png": "local-GL-5003-20.png",
+ "attachment-d94ee8adc1d3ed954420c929a015316e.png": "local-GL-5003-21.png"
+}
+if(typeof document!=='undefined'){
+ for(const img of document.querySelectorAll('img[src]')){
+  const src=new URL(img.src,document.baseURI)
+  const name=decodeURIComponent(src.pathname.split('/').at(-1))
+  const alias=archiveImageAliases[name]
+  if(!alias||src.origin!==location.origin)continue
+  const restore=()=>{
+   if(img.dataset.archiveAliasApplied)return
+   img.dataset.archiveAliasApplied='1'
+   img.src=new URL(alias,src).href
+  }
+  img.addEventListener('error',restore,{once:true})
+  if(img.complete&&!img.naturalWidth)restore()
+ }
+}
