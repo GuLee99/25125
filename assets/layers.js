@@ -586,3 +586,39 @@ if(typeof document!=='undefined'){
   end.append(node.splitText(tail.index));a.append(end)
  }
 }
+
+// Songti's Latin numerals have a different optical centre from Han characters.
+// Wrap numbers in generated metadata only; never touch the editable notes,
+// form controls, or the hand-chosen Huiwen headline.
+if(typeof document!=='undefined'){
+ const scopes='.row > label,.row > span,.axis-date,.axis-meta,.axis-round-title,.today-monthday,[data-b=meta] dd'
+ const wrapNumbers=root=>{
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
+  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode)
+  for(const n of nodes){
+   if(n.parentElement.closest('.numeric-centre,[contenteditable=true],[data-write],[data-copy]'))continue
+   const re=/[0-9]+(?:[-:./][0-9]+)*/g
+   if(!re.test(n.data))continue
+   re.lastIndex=0;let last=0;const fragment=document.createDocumentFragment()
+   for(const m of n.data.matchAll(re)){
+    fragment.append(document.createTextNode(n.data.slice(last,m.index)))
+    const span=document.createElement('span');span.className='numeric-centre'
+    for(const part of m[0].split(/(-)/)){
+     if(part==='-'){const dash=document.createElement('span');dash.className='numeric-dash';dash.textContent=part;span.append(dash)}
+     else span.append(document.createTextNode(part))
+    }
+    fragment.append(span);last=m.index+m[0].length
+   }
+   fragment.append(document.createTextNode(n.data.slice(last)));n.replaceWith(fragment)
+  }
+ }
+ for(const root of document.querySelectorAll(scopes)){
+  if(root.closest('[data-write],[data-copy],[contenteditable=true]'))continue
+  if(root.matches('.row > label,.row > span')&&root.classList.contains('ko-single')&&root.dataset.ko){
+   const translation=document.createElement('span')
+   translation.lang='ko';translation.className='numeric-ko-meta';translation.textContent=root.dataset.ko
+   root.classList.add('numeric-bilingual-meta');root.append(translation)
+  }
+  wrapNumbers(root)
+ }
+}

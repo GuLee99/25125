@@ -536,3 +536,25 @@ body[data-page] .interface-ko {
   font-weight:inherit!important;
   line-height:inherit!important;
 }
+
+/* Optical centre alignment: use the same font and size, lower the numeral ink
+   slightly to meet the centre of the full-height CJK glyphs. */
+body[data-page] .numeric-centre {
+  font:inherit!important;letter-spacing:inherit!important;color:inherit!important;
+  position:relative;top:.08em;display:inline;
+  font-variant-numeric:lining-nums tabular-nums;
+}
+body[data-page] .numeric-ko-meta {display:none;font:inherit!important;color:inherit!important}
+html[lang=ko] body[data-page] .numeric-bilingual-meta::before {content:none!important;display:none!important}
+html[lang=ko] body[data-page] .numeric-bilingual-meta > .numeric-ko-meta {
+  display:inline;font-family:var(--ko),"Batang","Noto Serif CJK KR",serif!important;
+}
+html[lang=ko] body[data-page] .numeric-ko-meta .numeric-centre {top:.025em}
+
+/* A Songti hyphen sits below the numeral ink centre. Keep the actual hyphen
+   character (including selection and copying), but move its ink up. */
+body[data-page] .numeric-dash {
+  font:inherit!important;letter-spacing:inherit!important;color:inherit!important;
+  display:inline;position:relative;top:-.12em;
+}
+html[lang=ko] body[data-page] .numeric-ko-meta .numeric-dash {top:-.07em}
