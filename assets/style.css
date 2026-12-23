@@ -889,3 +889,5 @@ body[data-page] .menu a:is(:hover,:focus-visible,[aria-current=page]) .nav-ink-d
 /* A quiet date marker, not an invented event, when the archive has no matching day. */
 body[data-page=home] .archive-today [data-today-empty] .today-point{background:var(--paper,#fbfaf7);border:2px solid var(--ink,#191919);box-shadow:0 0 0 3px #a13d3420}
 .archive-today [data-today-empty][hidden]{display:none!important}
+
+.archive-current .recent-news-date{display:block;font-size:.80em;line-height:1.4;letter-spacing:.035em;color:var(--ink);opacity:.65;margin:.1em 0 .4em;font-variant-numeric:tabular-nums}

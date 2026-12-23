@@ -205,10 +205,12 @@ function updateCurrentArchive(doc,now=new Date()){
  const block=doc.querySelector('[data-current-archive]')
  if(!block)return 0
  const date=archiveDate(now)
- let count=0
- for(const item of block.querySelectorAll('[data-current-date]')){item.hidden=item.dataset.currentDate!==date;if(!item.hidden)count++}
- block.hidden=!count
- return count
+ const entries=[...block.querySelectorAll('[data-current-date]')]
+ // Show only the latest actual news, not future-dated records or an empty day.
+ const newest=entries.filter(item=>item.dataset.currentDate<=date).sort((a,b)=>a.dataset.currentDate.localeCompare(b.dataset.currentDate)).at(-1)
+ for(const item of entries)item.hidden=item!==newest
+ block.hidden=!newest
+ return newest?1:0
 }
 function updateTodayArchive(doc,now=new Date()){
  updateCurrentArchive(doc,now)
