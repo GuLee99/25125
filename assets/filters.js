@@ -3,7 +3,10 @@ const form=document.querySelector('form')
 const rows=[...document.querySelectorAll('.row')]
 const eventSelect=form.elements.event,roundSelect=form.elements.round
 const choices=[...roundSelect.options].slice(1)
-const initial=new URLSearchParams(location.search)
+const prior=history.state
+// Read the return anchor before update() normalises the HTTP URL.
+const restoreY=prior?.y??location.hash.match(/^#scroll-(\d+)$/)?.[1]
+const initial=new URLSearchParams(prior?.archiveList?new URL(prior.archiveList,location.href).search:location.search)
 function selectValue(input,value){
  const options=[...input.options]
  const choice=options.find(o=>o.value===value)||options.find(o=>o.textContent===value||o.dataset.zhOption===value)
@@ -56,3 +59,17 @@ updateRounds(initial.get('round')||'')
 form.onchange=e=>{if(e.target===eventSelect)updateRounds();update()}
 form.onreset=()=>setTimeout(()=>{updateRounds();update()})
 update()
+
+// Offline file URLs cannot always replace the search string. Save per-history-entry
+// state as well as the explicit return link, without modifying archive data.
+document.addEventListener('click',event=>{
+ const a=event.target.closest('.row a[href]')
+ if(!a)return
+ const target=new URL(a.href),back=target.searchParams.get('returnTo')
+ if(!back)return
+ const y=Math.round(scrollY)
+ history.replaceState({archiveList:back,y},'')
+ target.searchParams.set('returnTo',back.split('#')[0]+'#scroll-'+y)
+ a.href=target.href
+},true)
+if(restoreY!=null)document.fonts.ready.then(()=>requestAnimationFrame(()=>scrollTo(0,Number(restoreY))))

@@ -74,7 +74,7 @@ function mount(win,source){
  front.id='archive-front';front.style.zIndex='99999'
  body.prepend(root,front)
  let pointer={x:0,y:0,active:false,blocked:false}
- const replaySelector=".archive-replay,.match-record,.gloss-term,.gloss-popover"
+ const replaySelector="video,.gallery-video-tile,.paper-options,form,.archive-zoom,.plate,.archive-replay,.match-record,.gloss-term,.gloss-popover"
  const replayEvent=e=>e.composedPath().some(el=>el.matches?.(replaySelector))
  const replayAt=(x,y)=>Boolean(doc.elementFromPoint(x,y)?.closest?.(replaySelector))
  let distance=0,last=win.scrollY
@@ -195,11 +195,27 @@ if(typeof window!=='undefined'&&document.body?.dataset.file){
 }
 
 
+// Archive dates follow Asia/Shanghai, independent of the reader's device timezone.
+const beijingCalendar=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'})
+function archiveDate(now=new Date()){
+ const parts=Object.fromEntries(beijingCalendar.formatToParts(now).map(({type,value})=>[type,value]))
+ return parts.year+'-'+parts.month+'-'+parts.day
+}
+function updateCurrentArchive(doc,now=new Date()){
+ const block=doc.querySelector('[data-current-archive]')
+ if(!block)return 0
+ const date=archiveDate(now)
+ let count=0
+ for(const item of block.querySelectorAll('[data-current-date]')){item.hidden=item.dataset.currentDate!==date;if(!item.hidden)count++}
+ block.hidden=!count
+ return count
+}
 function updateTodayArchive(doc,now=new Date()){
+ updateCurrentArchive(doc,now)
  const block=doc.querySelector('[data-today-archive]')
  if(!block)return 0
  const items=[...block.querySelectorAll('[data-today-date]')]
- const md=String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0')
+ const md=archiveDate(now).slice(5)
  // Use a leap-year calendar so the annual sequence includes February 29.
  const day=key=>Date.UTC(2000,Number(key.slice(0,2))-1,Number(key.slice(3)))/86400000
  const current=day(md)
@@ -219,10 +235,10 @@ function updateTodayArchive(doc,now=new Date()){
   if(state==='today')item.setAttribute('aria-current','date')
   else item.removeAttribute('aria-current')
  }
- block.hidden=visible.size===0
+ block.hidden=!today
  return today?today.item.querySelectorAll('.today-events > li').length:0
 }
-if(typeof window!=='undefined'&&document.querySelector('[data-today-archive]')){
+if(typeof window!=='undefined'&&document.querySelector('[data-today-archive],[data-current-archive]')){
  const refreshToday=()=>updateTodayArchive(document)
  refreshToday()
  window.addEventListener('pageshow',refreshToday)
@@ -279,8 +295,24 @@ function buildReplayFrames(record){
  }
  return frames
 }
-function mountReplay(host){
- const record=JSON.parse(host.dataset.replay),doc=host.ownerDocument,win=doc.defaultView,frames=buildReplayFrames(record),end=frames.length-1
+// A move can disappear and its intersection be used again within one folio.
+function folioMarks(frames,from,to){
+ const live=new Map(),notes=[]
+ for(let n=from;n<=to;n++){
+  const {last,board}=frames[n]
+  for(const [point,num] of live)if(!board[point]){
+   notes.push(num+' · '+'ABCDEFGHJKLMNOPQRST'[point%19]+(19-Math.floor(point/19)))
+   live.delete(point)
+  }
+  if(last<0)notes.push(n+' · pass')
+  else live.set(last,n)
+ }
+ notes.sort((a,b)=>parseInt(a,10)-parseInt(b,10))
+ return {live,notes}
+}
+let boardSerial=0
+function mountReplay(host,preview=false){
+ const record=JSON.parse(host.dataset.plate||host.dataset.replay),doc=host.ownerDocument,win=doc.defaultView,frames=buildReplayFrames(record),end=frames.length-1
  const size=19,ns='http://www.w3.org/2000/svg'
  function svg(tag,attrs={}){
   const el=doc.createElementNS(ns,tag)
@@ -289,18 +321,55 @@ function mountReplay(host){
  }
  const board=svg('svg',{viewBox:'0 0 420 420',role:'img','aria-label':'围棋棋盘'})
  board.classList.add('replay-board')
- board.append(svg('rect',{width:420,height:420,rx:8,fill:'#dcb279'}))
+ board.append(svg('rect',{width:420,height:420,rx:8,fill:'#f2f1ed'}))
  const gap=20,start=30
  for(let i=0;i<19;i++){
   const v=start+gap*i
-  board.append(svg('line',{x1:start,y1:v,x2:390,y2:v,stroke:'#5c4127','stroke-width':.8}),svg('line',{x1:v,y1:start,x2:v,y2:390,stroke:'#5c4127','stroke-width':.8}))
-  const x=svg('text',{x:v,y:16,'text-anchor':'middle',fill:'#624a31','font-size':9})
+  board.append(svg('line',{x1:start,y1:v,x2:390,y2:v,stroke:'#393939','stroke-width':.8}),svg('line',{x1:v,y1:start,x2:v,y2:390,stroke:'#393939','stroke-width':.8}))
+  const x=svg('text',{x:v,y:16,'text-anchor':'middle',fill:'#444','font-size':9})
   x.textContent='ABCDEFGHJKLMNOPQRST'[i];board.append(x)
-  const y=svg('text',{x:15,y:v+3,'text-anchor':'middle',fill:'#624a31','font-size':9});y.textContent=String(19-i);board.append(y)
+  const y=svg('text',{x:15,y:v+3,'text-anchor':'middle',fill:'#444','font-size':9});y.textContent=String(19-i);board.append(y)
  }
- for(const x of [3,9,15])for(const y of [3,9,15])board.append(svg('circle',{cx:start+gap*x,cy:start+gap*y,r:2.7,fill:'#5c4127'}))
- const stones=svg('g');board.append(stones)
+ for(const x of [3,9,15])for(const y of [3,9,15])board.append(svg('circle',{cx:start+gap*x,cy:start+gap*y,r:2.7,fill:'#393939'}))
+ // Object-bounding-box gradients follow each stone. Only two light sources
+ // and a shadow plane need updating, even when the entire board is occupied.
+ const uid='ink-'+(++boardSerial)
+ const defs=svg('defs')
+ function gradient(name,stops){
+  const g=svg('radialGradient',{id:uid+name,cx:'.44',cy:'.40',r:'.62',fx:'.32',fy:'.22'})
+  for(const [offset,colour,opacity=1] of stops)g.append(svg('stop',{offset,'stop-color':colour,'stop-opacity':opacity}))
+  defs.append(g);return g
+ }
+ const black=gradient('b',[[0,'#828282'],[.1,'#494a4a'],[.32,'#242525'],[.65,'#101111'],[.87,'#060606'],[1,'#393938']])
+ const white=gradient('w',[[0,'#fff'],[.25,'#fffefa'],[.58,'#f5f4ef'],[.85,'#dddcd6'],[1,'#b0afa9']])
+ gradient('s',[[0,'#111',.56],[.65,'#111',.36],[1,'#111',0]])
+ const shadows=svg('g',{class:'stone-shadow','aria-hidden':true}),stones=svg('g',{class:'stone-faces'})
+ board.append(defs,shadows,stones)
+ board.setLight=(x,y)=>{
+  for(const g of [black,white]){
+   g.setAttribute('fx',(.32+.18*x).toFixed(3))
+   g.setAttribute('fy',(.22+.14*y).toFixed(3))
+  }
+  shadows.style.transform='translate('+(.65-x*1.3)+'px,'+(1.55-y*1.1)+'px)'
+  stones.style.setProperty('--rim-x',(-.36*x).toFixed(2)+'px')
+  stones.style.setProperty('--rim-y',(.85-.33*y).toFixed(2)+'px')
+ }
+ board.setLight(0,0)
+
  host.querySelector('.replay-board-host').append(board)
+ let reading=true,move=end,running=false,visible=false,timer=null,rate=1
+ if(preview){
+  paintStones(frames[move],folioMarks(frames,1,move).live)
+  const title=host.querySelector('.plate-title'),zh=title.textContent
+  const ko=host.closest('.row').querySelector('h2[data-ko],h2 a[data-ko]')?.dataset.ko
+  const caption=()=>{
+   const kr=doc.documentElement.lang==='ko'
+   title.textContent=(kr&&ko?ko:zh)+'  ·  1–'+move+(kr?'수':' 手')
+   board.setAttribute('aria-label',kr?'전체 기보':'全谱')
+  }
+  caption();doc.addEventListener('archive-language',caption)
+  return
+ }
  const toolbar=host.querySelector('.replay-toolbar'),counter=host.querySelector('.replay-count')
  const players=doc.createElement('div');players.className='replay-players';players.textContent='● '+record.black+'　 ○ '+record.white
  const bilingual=!!doc.body.querySelector('[data-ko]')
@@ -312,27 +381,50 @@ function mountReplay(host){
  function button(label,title,fn){
   const b=doc.createElement('button');b.type='button';b.textContent=label;b.dataset.zhTitle=title;b.setAttribute('aria-label',title);b.title=title+(bilingual?' / '+({'第一手':'첫 수','上一手':'이전 수','播放或暂停':'재생 또는 일시 정지','下一手':'다음 수','最后一手':'마지막 수'}[title]||''):'');b.addEventListener('click',fn);buttons.append(b);return b
  }
- let move=0,running=!win.matchMedia('(prefers-reduced-motion: reduce)').matches,visible=false,timer=null,rate=1
- const first=button('⏮','第一手',()=>seek(0,false))
+ const tabs=doc.createElement('div'),note=doc.createElement('div')
+ tabs.className='folio-tabs';note.className='folio-notes'
+ function control(parent,fn){
+  const el=doc.createElement('button');el.type='button';el.onclick=fn;parent.append(el);return el
+ }
+ const all=control(tabs,()=>{reading=true;seek(end,false)})
+ const replay=control(tabs,()=>{if(reading){reading=false;seek(0,false)}})
+ host.prepend(tabs);toolbar.after(note)
+ const first=button('|‹','第一手',()=>seek(0,false))
  const previous=button('‹','上一手',()=>seek(move-1,false))
  const toggle=button('播放','播放或暂停',()=>seek(move===end?0:move,move===end||!running))
  const next=button('›','下一手',()=>seek(move+1,false))
- const last=button('⏭','最后一手',()=>seek(end,false))
+ const last=button('›|','最后一手',()=>seek(end,false))
  const speed=doc.createElement('select');speed.setAttribute('aria-label','播放速度')
  for(const n of [.5,1,2,4,8,16]){const opt=doc.createElement('option');opt.value=String(n);opt.textContent=n+'×';speed.append(opt)}
  speed.value='1';speed.addEventListener('change',()=>{rate=Number(speed.value)||1;schedule()})
  buttons.append(speed)
  const slider=doc.createElement('input');slider.type='range';slider.min='0';slider.max=String(end);slider.value='0';slider.setAttribute('aria-label','棋谱进度');slider.addEventListener('input',()=>seek(Number(slider.value),false))
  toolbar.append(slider,buttons)
- function draw(){
-  const frame=frames[move],fragment=doc.createDocumentFragment()
+ function paintStones(frame,marks){
+  const shade=doc.createDocumentFragment()
+  const fragment=doc.createDocumentFragment()
   for(let i=0;i<frame.board.length;i++){
    const c=frame.board[i];if(!c)continue
    const cx=start+gap*(i%size),cy=start+gap*Math.floor(i/size)
-   fragment.append(svg('circle',{cx,cy:cy+1,r:9.4,fill:'#695034','fill-opacity':.32}),svg('circle',{cx,cy,r:9.5,fill:c===1?'#202523':'#fffaf0',stroke:c===1?'#111412':'#aa9c84','stroke-width':.65}))
-   if(i===frame.last)fragment.append(svg('circle',{cx,cy,r:3.2,fill:'#b34b35',stroke:'#fff7e6','stroke-width':.75}))
+   shade.append(svg('ellipse',{cx,cy,rx:10.9,ry:10.4,fill:'url(#'+uid+'s)'}))
+   fragment.append(svg('circle',{class:'stone-rim',cx,cy,r:9.45,fill:c===1?'#050505':'#85847e'}),
+    svg('circle',{class:'stone-face',cx,cy,r:9.35,fill:'url(#'+uid+(c===1?'b':'w')+')',stroke:c===1?'#090909':'#97978f','stroke-width':.5}))
+   if(marks?.has(i)){
+    const num=marks.get(i),label=svg('text',{x:cx,y:cy+.4,'font-family':'Georgia,serif','font-size':num>99?9:11,'font-weight':600,'text-anchor':'middle','dominant-baseline':'central',fill:c===1?'white':'#151716'})
+    label.textContent=num;fragment.append(label)
+   }else if(!marks&&i===frame.last)fragment.append(svg('circle',{cx,cy,r:3.2,fill:'#b34b35',stroke:'#fff7e6','stroke-width':.75}))
   }
-  stones.replaceChildren(fragment)
+  shadows.replaceChildren(shade);stones.replaceChildren(fragment)
+ }
+ function draw(){
+  const frame=frames[move],marks=reading?folioMarks(frames,1,move):null
+  paintStones(frame,marks?.live)
+  const ko=doc.documentElement.lang==='ko'
+  replay.textContent=ko?'한 수씩 복기':'逐手回放'
+  all.textContent=ko?'전체 기보':'全谱'
+  all.setAttribute('aria-pressed',reading);replay.setAttribute('aria-pressed',!reading)
+  toolbar.hidden=reading;note.hidden=!reading||!marks?.notes.length
+  note.textContent=marks?.notes.length?(ko?'잡힌 돌과 한 수 쉼　':'被提或停着　')+marks.notes.map(item=>item.replace(' · ',' · ').replace('pass',ko?'한 수 쉼':'停着')).join(' / '):''
   slider.value=String(move)
   counter.textContent=(move===0?'开局':('第 '+move+' / '+end+' 手'))+'　·　黑提 '+frame.blackCaptured+'　白提 '+frame.whiteCaptured+(move>0&&frame.last<0?'　·　停一手':'')
   board.setAttribute('aria-label','围棋棋盘，'+counter.textContent)
@@ -370,7 +462,29 @@ function mountReplay(host){
  win.addEventListener('pagehide',()=>{if(timer!==null)win.clearTimeout(timer);timer=null})
  win.addEventListener('pageshow',schedule)
 }
+if(typeof window!=='undefined'){
+ const observer=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries)if(isIntersecting){
+   observer.unobserve(target)
+   if(target.dataset.plate)mountReplay(target,true)
+   else target.classList.add('in-view')
+  }
+ })
+ for(const el of document.querySelectorAll('[data-plate],.row[data-axis-priority="1"]'))observer.observe(el)
+ for(const img of document.querySelectorAll('.r1 img,.axis-photo img,.local-gallery-image img')){
+  const hide=()=>{const box=img.closest('.r1 .row,.axis-photo,.local-gallery-image');if(box)box.style.setProperty('display','none','important')}
+  img.addEventListener('load',()=>img.closest('.r1 .row,.axis-photo,.local-gallery-image')?.style.removeProperty('display'))
+  img.addEventListener('error',hide)
+  if(img.complete&&!img.naturalWidth)hide()
+ }
+}
 if(typeof window!=='undefined')for(const node of document.querySelectorAll('[data-replay]')){
+ const details=node.closest('details')
+ if(details&&!details.open){
+  const lazy=()=>{if(details.open){details.removeEventListener('toggle',lazy);mountReplay(node)}}
+  details.addEventListener('toggle',lazy)
+  continue
+ }
  try{mountReplay(node)}catch(error){const msg=document.createElement('p');msg.textContent='此局棋步暂不能本地复盘，请打开 101 围棋原棋谱。';msg.dataset.ko='이 대국은 여기서 복기할 수 없습니다. 101바둑에서 원본 기보를 열어 주세요.';node.replaceChildren(msg)}
 }
 
@@ -379,10 +493,10 @@ if(typeof window!=='undefined')for(const node of document.querySelectorAll('[dat
 if(typeof document!=='undefined'){
  const raw=new URLSearchParams(location.search).get('returnTo')
  const back=document.querySelector('.archive-back')
- if(back&&raw&&/^(news|gallery|timeline)\.html(?:\?[^#]*)?$/.test(raw)){
+ if(back&&raw&&/^(news|gallery|timeline)\.html(?:\?[^#]*)?(?:#scroll-\d+)?$/.test(raw)){
   const target=new URL(raw,location.href)
   if(target.origin===location.origin){
-   const names={news:['新闻与报道','뉴스 및 보도'],gallery:['画廊','갤러리'],timeline:['时间线','연표']}
+   const names={news:['新闻','뉴스'],gallery:['画廊','갤러리'],timeline:['时间线','연표']}
    const page=target.pathname.split('/').pop().replace(/\.html$/,'')
    const old=new URL(back.href,location.href).pathname.split('/').pop().replace(/\.html$/,'')
    back.href=target.href
@@ -396,9 +510,29 @@ if(typeof document!=='undefined'){
 
 // The reader's interface preference never changes the archival text or editable HTML.
 if(typeof document!=='undefined' && document.querySelector('.language-choice')){
+ if(!document.querySelector('link[rel=icon]')){
+  const icon=document.createElement('link')
+  icon.rel='icon'
+  icon.href='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="5" fill="#faf9f6"/><circle cx="11" cy="11" r="9" fill="#111"/><circle cx="21" cy="21" r="8" fill="#faf9f6" stroke="#111" stroke-width="2"/></svg>')
+  document.head.append(icon)
+ }
  const key='guli-interface-language'
  const controls=document.querySelector('.language-choice')
  const choices=controls.querySelectorAll('button')
+ // Localise individual source links without replacing the clickable anchors.
+ const sites={'韩国棋院':'한국기원','野狐围棋':'폭스바둑','101 围棋':'101바둑','弈秋棋谱库':'이추 기보 데이터베이스','弘通围棋':'훙퉁바둑','腾讯围棋':'텐센트 바둑','新浪体育':'시나 스포츠','搜狐体育':'소후 스포츠','央视体育':'CCTV 스포츠','哔哩哔哩':'빌리빌리','抖音':'더우인','微博':'웨이보'}
+ for(const group of document.querySelectorAll('.record-source,.bare-source')){
+  group.removeAttribute('data-ko')
+  const prefix=group.firstChild
+  if(prefix?.nodeType===3&&prefix.data==='棋谱来源：'){
+   const label=document.createElement('span');label.textContent=prefix.data;label.dataset.ko='기보 출처 · ';prefix.replaceWith(label)
+  }
+  for(const a of group.querySelectorAll('a')){
+   const name=a.textContent.split('（')[0]
+   if(sites[name])a.dataset.ko=a.textContent.replace(name,sites[name])
+  }
+ }
+ const article=document.body.dataset.section==='news'&&document.body.dataset.page!=='news'
  const pairs=[]
  const page=document.body.dataset.file
  const regions=['[data-b=feedback]','header','.menu','footer','.archive-back','[data-b="filters"]']
@@ -426,7 +560,7 @@ if(typeof document!=='undefined' && document.querySelector('.language-choice')){
   if(n.closest('.archive-replay,.language-choice')||n.parentElement.closest('[data-ko]:not(.interface-original)'))continue
   const ref=n.closest('[data-simplified]')===document.body?n.querySelector('a[data-simplified]'):null
   const source=ref||n.closest('[data-simplified]')
-  const parallel=source?.dataset.simplified==='true'&&n.matches('[data-title],.axis-note,.row h2,.row h2 a,.today-events a,[data-write] p,[data-write] li,[data-b=related] a')
+  const parallel=!article&&source?.dataset.simplified==='true'&&n.matches('[data-title],.axis-note,.row h2,.row h2 a,.today-events a,[data-write] p,[data-write] li,[data-b=related] a')
   if(parallel){n.classList.add('ko-parallel');continue}
   n.classList.add('ko-single')
   for(const child of [...n.childNodes]){
@@ -439,6 +573,25 @@ if(typeof document!=='undefined' && document.querySelector('.language-choice')){
  if(originalBlock&&translationBlock){
   const order=()=>translationBlock.style.setProperty('--ko-order',String(Number(getComputedStyle(originalBlock).order)-1))
   order();window.addEventListener('resize',order)
+ }
+ // Standalone translations and paragraph-level translations are separate formats.
+ if(article){
+  const blocks=[...document.querySelectorAll('[data-part]')]
+  const korean=blocks.some(el=>el.lang==='ko'&&el.matches('[data-part=translation],[data-part=original]')&&el.querySelector('p,li,blockquote'))
+  for(const el of blocks){
+   if(el.lang==='ja'||el.lang==='ko')continue
+   if(el.dataset.part==='original'&&korean){el.classList.add('other-edition');continue}
+   const missing=[...el.querySelectorAll('p,li,figcaption')].filter(n=>
+    !n.closest('[data-ko],[lang=ko]')&&!n.querySelector('[data-ko],li')&&/[一-龥]/u.test(n.textContent))
+   if(!missing.length)continue
+   const box=document.createElement('div'),button=document.createElement('button')
+   box.className='translation-gap'
+   button.type='button';button.textContent='중국어 원문 보기'
+   button.onclick=()=>controls.querySelector('[data-language=zh]').click()
+   box.append('아직 한국어 번역이 없습니다. ',button)
+   el.before(box)
+   for(const node of missing)node.classList.add('other-edition')
+  }
  }
  let language='zh'
  function updateOptions(){
@@ -575,7 +728,7 @@ if(typeof document!=='undefined')mountGlosses(document)
 
 // Keep short endings together in generated links. Never change editable notes.
 if(typeof document!=='undefined'){
- for(const a of document.querySelectorAll('.row h2 a, .bare-source a, .today-events a, .match-record a, .event-matches a')){
+ for(const a of document.querySelectorAll('.row h2 a, .today-events a, .match-record a, .event-matches a')){
   if(a.closest('[data-write],[data-copy],[data-title]'))continue
   const node=[...a.childNodes].reverse().find(x=>x.nodeType===3&&x.data.trim())
   if(!node||node.data.trim().length<5)continue
@@ -684,3 +837,238 @@ if(typeof document!=='undefined'){
   if(img.complete&&!img.naturalWidth)restore()
  }
 }
+
+if(typeof document!=='undefined'){
+ for(const link of document.querySelectorAll('.menu a')){
+  if(link.getAttribute('href')===(document.body.dataset.section||document.body.dataset.page)+'.html')link.setAttribute('aria-current','page')
+ }
+ const photos=[...document.querySelectorAll('body[data-section=gallery] [data-b=body] :is(img,video.gallery-video)')]
+ for(const [index,img] of photos.entries()){
+  img.id='photo-'+index;if(img.tagName==='VIDEO'||img.closest('a'))continue;
+  img.tabIndex=0;img.setAttribute('role','button')
+  img.setAttribute('aria-label','放大图片 / 사진 확대 '+(index+1))
+  const zoom=()=>{
+   if(img.closest('[contenteditable=true]'))return
+   const box=document.createElement('dialog'),close=document.createElement('button'),photo=new Image()
+   box.className='archive-zoom';photo.src=img.currentSrc||img.src;photo.alt=img.alt
+   close.textContent='×';close.setAttribute('aria-label','关闭 / 닫기')
+   box.append(photo,close);document.body.append(box)
+   box.onclick=()=>box.close()
+   box.onclose=()=>{box.remove();img.focus({preventScroll:true})}
+   box.showModal()
+  }
+  img.addEventListener('click',zoom)
+  img.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();zoom()}})
+ }
+ const selected=photos[Number(location.hash.match(/^#photo-(\d+)$/)?.[1])]
+ if(selected){
+  const preceding=photos.slice(0,photos.indexOf(selected)+1)
+  for(const img of preceding)if(img.tagName==='IMG')img.loading='eager'
+  Promise.allSettled(preceding.filter(img=>img.tagName==='IMG').map(img=>img.decode())).then(()=>selected.scrollIntoView({block:'center'}))
+ }
+}
+// Only an explicit result can colour a match. Other records use a stable ID motif.
+function stoneFor(id,match,note,players,status){
+ if(!match)return Number(id.split('-').pop())%2?'black':'white'
+ if(/争议|存疑|无胜负|待核实|未核实|和棋/.test(status))return 'neutral'
+ const result=/^(古力|李世石)执(黑|白)(?:中盘|[0-9又/½半子目.]+)?胜(古力|李世石)[。.]?$/u.exec(String(note||'').replace(/\s/g,''))
+ if(!result||result[1]===result[3])return 'neutral'
+ const colour=result[2]==='黑'?'black':'white'
+ if(players&&(players[colour]!==result[1]||players[colour==='black'?'white':'black']!==result[3]))return 'neutral'
+ return colour
+}
+
+// Keep the layout box and control hit areas fixed. Only the paper surface moves.
+function folioMotion(doc,win){
+ const reduce=win.matchMedia('(prefers-reduced-motion: reduce)')
+ const sensor=win.DeviceOrientationEvent
+ const mobile=win.matchMedia('(pointer: coarse)')
+ const visible=new Set(),controls=[]
+ let enabled=false,origin=null,listening=false,pending=false
+ const clamp=n=>Math.max(-1,Math.min(1,n))
+ function reset(el){
+  if(el.hasAttribute('data-stone')){el.style.removeProperty('--glint');return}
+  if(el.classList.contains('tilted'))el.querySelector('svg.replay-board')?.setLight?.(0,0)
+  el.classList.remove('tilted')
+  for(const k of ['--rx','--ry','--dx','--dy','--light'])el.style.removeProperty(k)
+ }
+ function tilt(el,x,y){
+  if(!visible.has(el)||doc.hidden||reduce.matches)return
+  if(el.hasAttribute('data-stone')){
+   const light=Math.round(34+x*13)+'% '+Math.round(24+y*10)+'%'
+   if(el.style.getPropertyValue('--glint')!==light)el.style.setProperty('--glint',light)
+   return
+  }
+  const norm=Math.max(1,Math.hypot(x,y))
+  x/=norm;y/=norm
+  el.querySelector('svg.replay-board')?.setLight?.(x,y)
+  el.style.setProperty('--rx',(-4*y).toFixed(2)+'deg')
+  el.style.setProperty('--ry',(4*x).toFixed(2)+'deg')
+  el.style.setProperty('--dx',(-5*x).toFixed(2)+'px')
+  el.style.setProperty('--dy',(6-4*y).toFixed(2)+'px')
+  el.style.setProperty('--light',(50+45*x)+'% '+(50+45*y)+'%')
+  el.classList.add('tilted')
+ }
+ function orientation(e){
+  if(!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return
+  const angle=win.screen.orientation?.angle||win.orientation||0
+  if(!origin||origin.angle!==angle)origin={beta:e.beta,gamma:e.gamma,angle}
+  const x=clamp((e.gamma-origin.gamma)/25),y=clamp((e.beta-origin.beta)/25)
+  const a=angle*Math.PI/180
+  for(const el of visible)tilt(el,x*Math.cos(a)+y*Math.sin(a),y*Math.cos(a)-x*Math.sin(a))
+ }
+ function sync(){
+  const subscribed=enabled&&mobile.matches&&visible.size>0&&!doc.hidden&&!reduce.matches
+  if(subscribed!==listening){
+   win[ subscribed?'addEventListener':'removeEventListener' ]('deviceorientation',orientation)
+   listening=subscribed;origin=null
+  }
+  if(!subscribed)for(const el of visible)reset(el)
+  for(const btn of controls){
+   btn.hidden=reduce.matches||!mobile.matches
+   btn.setAttribute('aria-pressed',String(enabled))
+   if(btn.classList.contains('stone-light')){
+    btn.textContent=doc.documentElement.lang==='ko'?(enabled?'바둑돌 빛 효과 끄기':'바둑돌 빛 효과 켜기'):(enabled?'关闭棋子光影':'开启棋子光影')
+    continue
+   }
+   btn.textContent=doc.documentElement.lang==='ko'?(enabled?'기울기 효과 끄기':'기울기 효과 켜기'):(enabled?'关闭倾斜效果':'开启倾斜效果')
+  }
+ }
+ async function toggle(){
+  if(pending)return
+  pending=true
+  try{
+   if(enabled)enabled=false
+   else if(!reduce.matches&&(!sensor.requestPermission||await sensor.requestPermission()==='granted'))enabled=true
+  }catch{enabled=false}finally{pending=false;sync()}
+ }
+ const observer=new win.IntersectionObserver(entries=>{
+  for(const entry of entries){
+   if(entry.isIntersecting)visible.add(entry.target)
+   else {visible.delete(entry.target);reset(entry.target)}
+  }
+  sync()
+ })
+ const timeline=doc.querySelector('.archive-axis')
+ if(timeline&&sensor&&win.isSecureContext){
+  const button=doc.createElement('button')
+  button.type='button';button.className='tilt-toggle stone-light';button.onclick=toggle
+  controls.push(button);doc.querySelector('[data-b=count]')?.append(button)
+ }
+ for(const el of doc.querySelectorAll('.plate a,.archive-replay .replay-board-host,[data-stone]')){
+  observer.observe(el)
+  el.addEventListener('pointermove',e=>{
+   if(e.pointerType!=='mouse'||reduce.matches||!visible.has(el))return
+   const rect=el.getBoundingClientRect()
+   tilt(el,clamp(2*(e.clientX-rect.left)/rect.width-1),clamp(2*(e.clientY-rect.top)/rect.height-1))
+  },{passive:true})
+  for(const type of ['pointerleave','pointercancel'])el.addEventListener(type,e=>{if(e.pointerType==='mouse')reset(el)})
+  if(sensor&&win.isSecureContext&&el.closest('.archive-replay')){
+   const button=doc.createElement('button');button.type='button';button.className='tilt-toggle'
+   button.onclick=toggle;controls.push(button);el.closest('.archive-replay').append(button)
+  }
+ }
+
+ doc.addEventListener('archive-language',sync)
+ doc.addEventListener('visibilitychange',sync)
+ reduce.addEventListener('change',sync);mobile.addEventListener('change',sync);sync()
+}
+if(typeof document!=='undefined'&&document.querySelector('.plate,.archive-replay,[data-stone]'))folioMotion(document,window)
+
+// Keep native selects as the form and accessibility source of truth.
+// Build the popup from current options each time (rounds, language, speed).
+function paperMenus(doc,win){
+ let current=null,box=null,index=-1,options=[],prefix='',lastTyped=0
+ function dismiss(){
+  if(!current)return
+  current.removeAttribute('aria-controls')
+  current.removeAttribute('aria-activedescendant')
+  current.removeAttribute('aria-expanded')
+  box.remove();current=box=null;options=[];prefix=''
+ }
+ function point(i){
+  if(!options[i])return
+  index=i
+  const row=box.children[i]
+  box.querySelector('.pointed')?.classList.remove('pointed')
+  row.classList.add('pointed')
+  current.setAttribute('aria-activedescendant',row.id)
+  if(row.offsetTop<box.scrollTop)box.scrollTop=row.offsetTop
+  if(row.offsetTop+row.offsetHeight>box.scrollTop+box.clientHeight)box.scrollTop=row.offsetTop+row.offsetHeight-box.clientHeight
+ }
+ function choose(i){
+  const select=current,option=options[i]
+  if(!select||!option)return
+  const changed=select.selectedIndex!==option.index
+  select.selectedIndex=option.index
+  dismiss();select.focus({preventScroll:true})
+  if(changed)for(const type of ['input','change'])select.dispatchEvent(new Event(type,{bubbles:true}))
+ }
+ function open(select){
+  if(select.disabled||select.multiple||select.size>1)return
+  dismiss()
+  options=[...select.options].filter(o=>!o.disabled&&!o.hidden)
+  if(!options.length)return
+  select.focus({preventScroll:true})
+  current=select;box=doc.createElement('div');box.id='paper-options';box.className='paper-options'
+  box.setAttribute('role','listbox')
+  box.setAttribute('aria-label',select.getAttribute('aria-label')||select.labels?.[0]?.innerText.split('\n')[0]||select.name)
+  select.setAttribute('aria-controls',box.id);select.setAttribute('aria-expanded','true')
+  for(const [i,o] of options.entries()){
+   const row=doc.createElement('div')
+   row.setAttribute('role','option');row.setAttribute('aria-selected',String(o.selected))
+   row.id='paper-choice-'+i;row.textContent=o.label
+   row.onpointermove=e=>{if(e.pointerType==='mouse'&&i!==index)point(i)}
+   row.onclick=e=>{e.stopPropagation();choose(i)}
+   box.append(row)
+  }
+  doc.body.append(box)
+  const r=select.getBoundingClientRect(),width=win.innerWidth,height=win.innerHeight
+  const below=height-r.bottom-12,above=r.top-12
+  const upwards=below<Math.min(245,box.scrollHeight)&&above>below
+  box.style.minWidth=Math.min(width-24,Math.max(r.width,144))+'px'
+  box.style.maxHeight=Math.min(336,Math.max(48,upwards?above:below))+'px'
+  box.style.left=Math.max(12,Math.min(r.left,width-box.offsetWidth-12))+'px'
+  box.style.top=(upwards?r.top-box.offsetHeight-4:r.bottom+4)+'px'
+  point(Math.max(0,options.findIndex(o=>o.selected)))
+ }
+ function target(e){
+  const n=e.target.closest?.('select:not([multiple]):not(.axis-priority-picker)')
+  return n&&!n.disabled&&n.size<=1?n:null
+ }
+ doc.addEventListener('pointerdown',e=>{if(current&&!box.contains(e.target)&&current!==target(e))dismiss()},true)
+ doc.addEventListener('mousedown',e=>{
+  if(e.button===0&&(target(e)||box?.contains(e.target)))e.preventDefault()
+ },true)
+ doc.addEventListener('click',e=>{
+  const select=target(e)
+  if(!select)return
+  e.preventDefault()
+  if(select===current)dismiss();else open(select)
+ },true)
+ doc.addEventListener('keydown',e=>{
+  const select=target(e)
+  if(!select||e.metaKey||e.ctrlKey)return
+  const key=e.key
+  if(key==='Tab'){dismiss();return}
+  if(select!==current){
+   if(!['Enter',' ','ArrowDown','ArrowUp','F4'].includes(key))return
+   e.preventDefault();open(select);return
+  }
+  if(key==='Escape')dismiss()
+  else if(key==='Enter'||key===' ')choose(index)
+  else if(key==='Home')point(0)
+  else if(key==='End')point(options.length-1)
+  else if(key==='ArrowUp'||key==='ArrowDown')point(index+(key==='ArrowDown'?1:-1))
+  else if(key.length===1){
+   const now=Date.now();prefix=(now-lastTyped<700?prefix:'')+key.toLowerCase();lastTyped=now
+   point(options.findIndex(o=>o.label.toLowerCase().startsWith(prefix)))
+  }else return
+  e.preventDefault();e.stopPropagation()
+ },true)
+ doc.addEventListener('focusin',e=>{if(current&&current!==e.target)dismiss()})
+ doc.addEventListener('scroll',e=>{if(current&&e.target!==box)dismiss()},{capture:true,passive:true})
+ for(const type of ['archive-language','reset','change'])doc.addEventListener(type,dismiss)
+ for(const type of ['resize','blur','pagehide'])win.addEventListener(type,dismiss)
+}
+if(typeof document!=='undefined'&&document.body?.dataset.page)paperMenus(document,window)
