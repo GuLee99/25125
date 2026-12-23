@@ -885,3 +885,7 @@ body[data-page] .menu a:is(:hover,:focus-visible,[aria-current=page]) .nav-ink-d
 }
 @media(max-width:720px){body[data-page] .menu .nav-ink-drips{bottom:13px}.nav-ink-drips i:nth-child(1){--drip-h:9px}.nav-ink-drips i:nth-child(2){--drip-h:13px}.nav-ink-drips i:nth-child(3){--drip-h:7px}}
 @media(prefers-reduced-motion:reduce){body[data-page] .menu .nav-ink-drips{display:none!important}}
+
+/* A quiet date marker, not an invented event, when the archive has no matching day. */
+body[data-page=home] .archive-today [data-today-empty] .today-point{background:var(--paper,#fbfaf7);border:2px solid var(--ink,#191919);box-shadow:0 0 0 3px #a13d3420}
+.archive-today [data-today-empty][hidden]{display:none!important}

@@ -235,7 +235,18 @@ function updateTodayArchive(doc,now=new Date()){
   if(state==='today')item.setAttribute('aria-current','date')
   else item.removeAttribute('aria-current')
  }
- block.hidden=!today
+ const empty=block.querySelector?.('[data-today-empty]')
+ if(empty){
+  empty.hidden=!!today
+  if(!today){
+   empty.setAttribute('aria-current','date')
+   const [month,dayNumber]=md.split('-').map(Number)
+   empty.querySelector('time').dateTime=archiveDate(now)
+   empty.querySelector('[data-interface="zh"]').textContent=month+'月'+dayNumber+'日'
+   empty.querySelector('[data-interface="ko"]').textContent=month+'월 '+dayNumber+'일'
+  }else empty.removeAttribute('aria-current')
+ }
+ block.hidden=!items.length
  return today?today.item.querySelectorAll('.today-events > li').length:0
 }
 if(typeof window!=='undefined'&&document.querySelector('[data-today-archive],[data-current-archive]')){
