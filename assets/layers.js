@@ -1072,3 +1072,12 @@ function paperMenus(doc,win){
  for(const type of ['resize','blur','pagehide'])win.addEventListener(type,dismiss)
 }
 if(typeof document!=='undefined'&&document.body?.dataset.page)paperMenus(document,window)
+
+// Decorative ink drops are independent of link text, language and click targets.
+if(typeof document!=='undefined'){
+ for(const link of document.querySelectorAll('.menu > a')){
+  const ink=document.createElement('span');ink.className='nav-ink-drips';ink.setAttribute('aria-hidden','true')
+  for(let j=0;j<3;j++)ink.append(document.createElement('i'))
+  link.append(ink)
+ }
+}
