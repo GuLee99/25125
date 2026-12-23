@@ -1,0 +1,96 @@
+name: Archive media and entry cleanup
+on:
+  push:
+    paths:
+      - "DELETE.txt"
+      - "UPDATE.json"
+      - ".github/workflows/remove-original-media.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: archive-deletion-list
+  cancel-in-progress: false
+jobs:
+  cleanup:
+    if: github.repository == 'GuLee99/25125' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate deletion list and remove only allowlisted archive files
+        id: clean
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+          root = Path.cwd().resolve()
+          if not (root / "index.html").is_file():
+              raise SystemExit("Not the archive site root")
+          manifest, checklist = root / "UPDATE.json", root / "DELETE.txt"
+          for p in (manifest, checklist):
+              if p.is_symlink():
+                  raise SystemExit("A manifest cannot be a symlink")
+          if not manifest.is_file() or not checklist.is_file():
+              print("Waiting for both UPDATE.json and DELETE.txt")
+              with open(os.environ["GITHUB_OUTPUT"], "a") as f: f.write("has_deletions=false\n")
+              raise SystemExit(0)
+          if manifest.stat().st_size > 1048576 or checklist.stat().st_size > 131072:
+              raise SystemExit("Manifest too large")
+          m = json.loads(manifest.read_text(encoding="utf-8"))
+          if m.get("format") != "guli-archive-delta-v1":
+              raise SystemExit("Unsupported update format")
+          allowed = re.compile(r"(?:pages/(?:GL|EV)-[0-9]+\.html|images/[A-Za-z0-9_-]{1,120}\.(?:jpg|jpeg|png|webp|gif)|videos/[A-Za-z0-9_-]{1,120}\.mp4)", re.I)
+          update_allowed = re.compile(r"(?:index\.html|pages/(?:GL-[0-9]+|EV-[0-9]+|news|gallery|timeline|board)\.html|assets/(?:style\.css|theme\.css|layers\.js|filters\.js|board\.js|player\.html|p5-licence\.txt)|images/[A-Za-z0-9_-]{1,120}\.(?:jpg|jpeg|png|webp|gif)|videos/[A-Za-z0-9_-]{1,120}\.mp4)", re.I)
+          deleted = m.get("deleted")
+          added = m.get("added")
+          modified = m.get("modified")
+          for group in (added, modified, deleted):
+              if not isinstance(group, list) or len(group) > 5000 or not all(isinstance(x, str) for x in group):
+                  raise SystemExit("Invalid manifest list")
+              if len(group) != len(set(group)):
+                  raise SystemExit("Duplicate file paths")
+          listed = [x.strip() for x in checklist.read_text(encoding="utf-8").splitlines() if x.strip()]
+          if sorted(listed) != sorted(deleted):
+              raise SystemExit("DELETE.txt does not match UPDATE.json; upload them together")
+          if set(deleted) & (set(added) | set(modified)):
+              raise SystemExit("Conflicting addition/modification and deletion")
+          for name in deleted:
+              if not allowed.fullmatch(name):
+                  raise SystemExit("Unsafe or protected deletion path: " + name)
+              p = root / name
+              if p.is_symlink() or p.parent.is_symlink() or p.resolve().parent != root / p.parent.name:
+                  raise SystemExit("Unsafe target: " + name)
+              if p.exists() and not p.is_file():
+                  raise SystemExit("Not a regular file: " + name)
+          for name in added + modified:
+              if not update_allowed.fullmatch(name):
+                  raise SystemExit("Unrecognised updated path: " + name)
+              p = root / name
+              if not p.is_file() or p.is_symlink() or p.parent.is_symlink():
+                  raise SystemExit("Upload updated files before triggering cleanup: " + name)
+          # Validate the complete list before performing any deletion; never expand wildcards.
+          for name in deleted:
+              subprocess.run(["git", "rm", "--ignore-unmatch", "--", name], check=True)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f: f.write("has_deletions=" + str(bool(deleted)).lower() + "\n")
+          print(f"Validated {len(deleted)} deletion paths.")
+          PY
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Apply archive deletion manifest"
+            git push
+          fi
+      - name: Request a Pages rebuild
+        if: steps.clean.outputs.has_deletions == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          if gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"; then
+            echo "Pages rebuild requested; verify the new deployment."
+          else
+            echo "::warning::Current branch cleaned. Run Pages deployment separately if it does not update."
+          fi

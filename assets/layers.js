@@ -206,11 +206,15 @@ function updateCurrentArchive(doc,now=new Date()){
  if(!block)return 0
  const date=archiveDate(now)
  const entries=[...block.querySelectorAll('[data-current-date]')]
- // Show only the latest actual news, not future-dated records or an empty day.
- const newest=entries.filter(item=>item.dataset.currentDate<=date).sort((a,b)=>a.dataset.currentDate.localeCompare(b.dataset.currentDate)).at(-1)
- for(const item of entries)item.hidden=item!==newest
- block.hidden=!newest
- return newest?1:0
+ // Calendar days in Beijing: today plus the preceding six dates, inclusive.
+ const first=new Date(Date.parse(date+'T00:00:00Z')-6*86400000).toISOString().slice(0,10)
+ let count=0
+ for(const item of entries){
+  item.hidden=item.dataset.currentDate<first||item.dataset.currentDate>date
+  if(!item.hidden)count++
+ }
+ block.hidden=!count
+ return count
 }
 function updateTodayArchive(doc,now=new Date()){
  updateCurrentArchive(doc,now)
