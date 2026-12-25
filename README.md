@@ -43,15 +43,15 @@ git push -u origin HEAD
 
 ## 赛事与局次
 
-在赛事目录登记一张笔记（id 为 EV-两位以上数字，type 为赛事，title 为赛事名）。局次目录里每局一张笔记（id 为全馆唯一的 RD-两位以上数字（如 RD-01～RD-51），type 为局次，title 为局次名称，event 双链指向所属赛事）。卡片文件名全馆唯一。两类卡片都需要 approved 为 true，不加入 GL 条目清单。只在审核通过后移入对应目录。它们会随仓库公开。
+在 events/ 目录登记一张笔记（id 为 EV-两位以上数字，type 为赛事，title 为赛事名）。rounds/ 目录里每局一张笔记（id 为全馆唯一的 RD-两位以上数字（如 RD-01～RD-51），type 为局次，title 为局次名称，event 双链指向所属赛事）。卡片文件名采用唯一编号，例如 EV-01.md、RD-01.md。两类卡片都需要 approved 为 true，不加入 GL 条目清单。只在审核通过后移入对应目录。它们会随仓库公开。
 
 报道、画廊及时间线可以共用同一组关系。例如一份资料同时关联第 1、2 局：
 
 ```yaml
-event: "[[2014 古李十番棋]]"
+event: "[[EV-0027|2014 古李十番棋]]"
 round:
-  - "[[2014 古李十番棋 第 1 局]]"
-  - "[[2014 古李十番棋 第 2 局]]"
+  - "[[RD-37|2014 古李十番棋 第 1 局]]"
+  - "[[RD-38|2014 古李十番棋 第 2 局]]"
 ```
 
 没有具体局次时填空列表。网站按赛事限定局次菜单。切换赛事会重置局次。重复链接只计一次，混用不同赛事的局次、引用缺失卡片或编号重复会阻止构建。筛选链接使用 EV 和 RD 编号，改显示名无需改编号。
@@ -102,4 +102,16 @@ Obsidian 会重新读取文件。若快进失败，停下检查 `git log --oneli
 
 ## 可视化内容编辑
 
-本机启动后根路径是内容编辑器，/design 是全站样式和网格。文案在 site/文案.md，新增模块在 site/模块.md，设备位置和素材登记在 site/canvas.json。完整操作见 Vault 中的「网站编辑入口」。已收录报道支持 ## 原文、## 译文一、## 译文二、## 编者注。translation_layout 可选并排或上下。每份译文各自署名。用 Markdown 调整版本顺序，移动整段即可。
+本机启动后根路径是内容编辑器，/design 是全站样式和网格。文案在 site/copy.md，新增模块在 site/modules.md，设备位置和素材登记在 site/canvas.json。完整操作见 Vault 中的「网站编辑入口」。已收录报道支持 ## 原文、## 译文一、## 译文二、## 编者注。translation_layout 可选并排或上下。每份译文各自署名。用 Markdown 调整版本顺序，移动整段即可。
+
+
+## GitHub repository layout
+
+- entries/ — GL archive entries
+- events/ — EV event records
+- rounds/ — RD game records
+- media/ — listed images and hash-verified redacted MP4s
+- site/ — site code and configuration
+- .github/ — contribution and guarded build workflows
+
+All repository path names are ASCII. Chinese and Korean content and display titles are preserved.

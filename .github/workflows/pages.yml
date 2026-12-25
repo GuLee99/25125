@@ -1,0 +1,31 @@
+name: Archive
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency: pages
+jobs:
+  build:
+    if: vars.ARCHIVE_PUBLISH == 'true' && github.ref_protected && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: bash site/build.sh
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: github-pages
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/deploy-pages@v4

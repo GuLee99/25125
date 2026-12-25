@@ -1,0 +1,14 @@
+name: 留言与网站建议
+description: 提出资料查找请求、网站建议或使用问题
+title: "[留言] "
+body:
+  - type: markdown
+    attributes:
+      value: 留言公开，请勿填写联系方式或上传未经授权的素材。具体条目的勘误请改用纠错表单。
+  - type: textarea
+    id: message
+    attributes:
+      label: 留言内容
+      description: 如果是显示问题，请说明页面、设备和复现步骤，不要粘贴私人文件路径。
+    validations:
+      required: true

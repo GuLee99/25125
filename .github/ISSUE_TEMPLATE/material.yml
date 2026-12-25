@@ -1,0 +1,49 @@
+name: 提供新资料
+description: 还没有对应条目的报道、影像线索或事件
+title: "[新资料] "
+body:
+  - type: markdown
+    attributes:
+      value: 公开仓库的投稿会公开显示。不要填写个人联系方式或上传未经授权的附件、全文。维护者核实后统一分配编号。
+  - type: dropdown
+    id: section
+    attributes:
+      label: 建议栏目
+      options:
+        - 新闻与报道
+        - 画廊
+        - 时间线
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: 标题、资料内容与收录理由
+      description: 尽量附赛事、局次、人物、原文语言及相关条目编号。
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: 来源网址、书目信息、页码或视频时间码
+    validations:
+      required: true
+  - type: textarea
+    id: dates
+    attributes:
+      label: 事件日期、发表或拍摄日期
+      description: 不详请注明，存在争议请按来源分别列出。
+    validations:
+      required: true
+  - type: textarea
+    id: licence
+    attributes:
+      label: 授权情况与许可依据
+      description: 授权未知只提供文字索引和原站链接。
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: 希望在档案中使用的公开署名
+      description: 可填匿名，GitHub 账号仍可见。

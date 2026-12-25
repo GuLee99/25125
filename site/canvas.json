@@ -1,0 +1,76 @@
+{
+  "pages": {
+    "index": {
+      "desktop": {
+        "hero": {
+          "font": "Songti SC"
+        },
+        "headline": {
+          "font": "local:Huiwen-mincho"
+        },
+        "brand": {
+          "font": "Songti SC",
+          "x": 0,
+          "w": 1080
+        }
+      }
+    },
+    "board": {},
+    "gallery": {},
+    "timeline": {},
+    "GL-7002": {},
+    "news": {
+      "desktop": {
+        "filters": {
+          "font": "local:huiwen-mincho"
+        }
+      }
+    }
+  },
+  "images": {},
+  "formats": {},
+  "scenes": {
+    "all": {
+      "desktop": {
+        "space": 0,
+        "layers": [
+          {
+            "type": "sketch",
+            "color": "#f8f5eb",
+            "end": "#a9bcae",
+            "angle": 135,
+            "fit": "cover",
+            "scale": 100,
+            "x": 0,
+            "y": 0,
+            "opacity": 100,
+            "blur": 0,
+            "mask": "#143f34",
+            "tint": 0,
+            "mode": "fixed",
+            "speed": 35,
+            "motion": "none",
+            "distance": 18,
+            "seconds": 5,
+            "delay": 0,
+            "dx": 45,
+            "dy": -45,
+            "start": 0,
+            "stop": 100,
+            "hidden": false,
+            "cycle": 1200,
+            "advance": "progress",
+            "uid": "cursor-go-grid",
+            "name": "鼠标棋盘 · 全站",
+            "code": "// 鼠标周围的透明棋盘。半径、间距和线条深浅可在这里调整。\nconst REVEAL_RADIUS = 65;\nconst SPACING = 520 / 18;\nconst MAX_ALPHA = 215;\nlet stones = [];\nlet nextColour = Math.random() < 0.5 ? 0 : 255;\nwindow.archivePointerClicked = function(point) {\n  const x = Math.round(point.x / SPACING) * SPACING;\n  const y = Math.round(point.y / SPACING) * SPACING;\n  if (stones.some(stone => stone.x === x && stone.y === y)) return;\n  stones.push({x,y,colour:nextColour});\n  nextColour = 255 - nextColour;\n};\nfunction setup() {\n  pixelDensity(1);\n  createCanvas(windowWidth, windowHeight);\n}\nfunction windowResized() { resizeCanvas(windowWidth, windowHeight); }\nfunction draw() {\n  clear();\n  for (const stone of stones) {\n    stroke(stone.colour === 255 ? 180 : 40);\n    strokeWeight(1);\n    fill(stone.colour);\n    circle(stone.x,stone.y,SPACING*0.9);\n  }\n  const pointer = window.archivePointer;\n  if (!pointer?.active) return;\n  const cx = pointer.x, cy = pointer.y, radius = REVEAL_RADIUS;\n  strokeWeight(1.4);\n  noFill();\n  // 网格延伸到整个视口，只绘制鼠标附近的部分，没有棋盘外框。\n  for (let x = Math.floor((cx-radius)/SPACING)*SPACING; x <= cx+radius; x += SPACING) {\n    for (let y = cy-radius; y < cy+radius; y += 2) segment(x,y,x,y+2,cx,cy);\n  }\n  for (let y = Math.floor((cy-radius)/SPACING)*SPACING; y <= cy+radius; y += SPACING) {\n    for (let x = cx-radius; x < cx+radius; x += 2) segment(x,y,x+2,y,cx,cy);\n  }\n}\nfunction segment(x1,y1,x2,y2,cx,cy) {\n  const d = Math.hypot((x1+x2)/2-cx,(y1+y2)/2-cy);\n  if (d >= REVEAL_RADIUS) return;\n  const focus = 1-d/REVEAL_RADIUS;\n  strokeWeight(1.05+0.75*focus);\n  stroke(0,MAX_ALPHA*Math.pow(focus,1.25));\n  line(x1,y1,x2,y2);\n}\n",
+            "wide": 100,
+            "tall": 100,
+            "anchorY": 0,
+            "front": true,
+            "interactive": false
+          }
+        ]
+      }
+    }
+  }
+}

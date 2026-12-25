@@ -1,0 +1,50 @@
+name: 投稿检查
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 读取主分支的检查程序
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          path: trusted
+      - name: 读取合并预览
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: proposed
+      - name: 检查已收录条目
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re, sys
+          base, head = pathlib.Path('trusted'), pathlib.Path('proposed')
+          failed = False
+          for key in json.loads((base/'approved.json').read_text())['entries']:
+              assert re.fullmatch(r'GL-\d{4,}',key)
+              rel = pathlib.Path('entries',key+'.md')
+              target = head/rel
+              if target.is_symlink() or target.parent.is_symlink() or not target.is_file():
+                  print(f'::error::{key} 条目被删除、改名或变成链接，需要维护者确认')
+                  failed = True
+                  continue
+              if (base/rel).read_bytes()==target.read_bytes():
+                  continue
+              text = target.read_text()
+              if not text.startswith('---\n') or '\n---\n' not in text or re.search(r'^(<<<<<<<|=======|>>>>>>>)',text,re.M):
+                  print(f'::error::{key} 请检查 YAML 属性和冲突标记')
+                  failed = True
+              front = text.split('\n---\n',1)[0]
+              if not re.search(r'^approved:\s*true\s*$',front,re.M) or not re.search(r'^section:\s*',front,re.M):
+                  print(f'::error::{key} 请核对审核标记和所属栏目')
+                  failed = True
+              print(f'{key} 仍需人工核对内容、来源、日期与授权')
+          sys.exit(int(failed))
+          PY

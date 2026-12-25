@@ -25,8 +25,8 @@ const ui={
 let entries={}
 try{entries=JSON.parse(fs.readFileSync('site/ko-entries.json','utf8'))}catch(e){if(e.code!=='ENOENT')throw e}
 const dict={...ui,...entries}
-if(fs.existsSync('site/韩文对照.md')){
- for(const row of fs.readFileSync('site/韩文对照.md','utf8').split(/\r?\n/)){
+if(fs.existsSync('site/korean-reference.md')){
+ for(const row of fs.readFileSync('site/korean-reference.md','utf8').split(/\r?\n/)){
   const match=row.match(/^\s*\|([^|]+)\|([^|]+)\|\s*$/)
   if(match&&match[1].trim()!=='中文'&&match[2].trim())dict[match[1].trim().replace(/\s+/g,' ')]=match[2].trim()
  }

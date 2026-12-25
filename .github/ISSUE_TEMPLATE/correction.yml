@@ -1,0 +1,59 @@
+name: 条目纠错与补充
+description: 指出具体位置，附上可核对的原始出处。新增译文也可以在这里提交。
+title: "[纠错] "
+body:
+  - type: markdown
+    attributes:
+      value: 公开仓库中的留言和账号对所有人可见。请勿填写联系方式、粘贴未授权全文或上传未授权文件。建议先搜索条目编号，看看是否已有讨论。
+  - type: input
+    id: entry
+    attributes:
+      label: 条目编号或链接
+      placeholder: GL-0001
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 修改类型
+      options:
+        - 史实、日期或局次
+        - 翻译修订
+        - 新增译本
+        - 来源或版权说明
+        - 错字、失效链接或其他
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: 位置、修改建议与理由
+      description: 标明段落或译本。补充另一种翻译时，请保留原译并说明译者署名。
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: 资料出处
+      description: 原站链接、页码或时间码。日期有分歧时请分别列出来源。纯错字可填“见原条目”。
+    validations:
+      required: true
+  - type: input
+    id: dates
+    attributes:
+      label: 事件日期与发表日期
+      placeholder: 分开填写，可填不详
+    validations:
+      required: true
+  - type: textarea
+    id: licence
+    attributes:
+      label: 授权情况及依据
+      description: 没有新增素材填“不涉及”。授权不详只提供原站链接。
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: 希望在档案中使用的公开署名
+      description: 可填匿名，GitHub 账号仍可见。
