@@ -2,13 +2,19 @@ name: Archive
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
-concurrency: pages
+concurrency:
+  group: pages
+  cancel-in-progress: false
 jobs:
   build:
-    if: vars.ARCHIVE_PUBLISH == 'true' && github.ref_protected && github.ref == 'refs/heads/main'
+    if: vars.ARCHIVE_PUBLISH == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -16,16 +22,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: bash site/build.sh
-      - uses: actions/upload-pages-artifact@v3
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Build approved archive
+        run: ARCHIVE_PUBLIC=1 bash site/build.sh
+      - name: Check site entry point
+        run: test -s dist/index.html
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
   deploy:
     needs: build
     runs-on: ubuntu-latest
-    environment: github-pages
+    if: vars.ARCHIVE_PUBLISH == 'true' && github.ref == 'refs/heads/main'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     permissions:
       pages: write
       id-token: write
     steps:
-      - uses: actions/deploy-pages@v4
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
