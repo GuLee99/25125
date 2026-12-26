@@ -241,7 +241,8 @@
     "GL-7050",
     "GL-7051",
     "GL-7052",
-    "GL-7053"
+    "GL-7053",
+    "GL-0205"
   ],
   "media": [
     "GL-0002-weibo-original-01.png",
@@ -407,12 +408,16 @@
     "pasted-20261224-220746.png",
     "pasted-20261224-222049.png",
     "pasted-20261224-222404.png",
-    "pasted-20261224-222641.png"
+    "pasted-20261224-222641.png",
+    "GL-0205-lee-kbs-awards-entrance.jpg",
+    "GL-0205-lee-hyojung-dj-award.jpg"
   ],
   "approvedVideos": {
     "GL-0175-wulong-douyin-face-mosaic.mp4": "5eff7c70c284ef612ee5fb1ffec893e13eeb2ff2a675d6b7e66aa9cfe337964b",
     "GL-5004-guli-wulong-fengxi-school-03-redacted-live.mp4": "f172734ac5c530522c3c697d1a93c5f287e70366425f854cb14f99e88d115496",
     "GL-5004-guli-wulong-fengxi-school-07-redacted-live.mp4": "3087332434b918f30231f57e7c13a3c56c624461e91338efb6d9348624986ed8",
-    "GL-5004-guli-wulong-fengxi-school-09-redacted-live.mp4": "0e050df834871ae069f69b730df8817b01c5fb298771719250a308105be3ff73"
+    "GL-5004-guli-wulong-fengxi-school-09-redacted-live.mp4": "0e050df834871ae069f69b730df8817b01c5fb298771719250a308105be3ff73",
+    "GL-0205-lee-kbs-awards-entrance.mp4": "623f59b6e18b642f72a7548d58b47f129cd4bf914418b4569571bd7d26e7aa7a",
+    "GL-0205-lee-hyojung-dj-award.mp4": "c363e45c8193bb4accb16016f8ba4e629e4d28265eae67fe0bbd2a84accf815e"
   }
 }
