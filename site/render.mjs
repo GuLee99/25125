@@ -133,7 +133,7 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
  const recordLinks=m=>[...new Map(m.sources.filter(s=>/^https:\/\/www\.101weiqi\.com\/chessbook\/player\/[0-9]+\/[0-9]+\/$/.test(s.url)||foxRecord(s.url)||sinaRecord(s.url)||hotRecord(s.url)||japanRecord(s.url)||cwiRecord(s.url)||koreanRecord(s.url)).map(s=>[s.url,s])).values()]
  const localRecord=m=>{
   const data=replayRecords[m.id]
-  if(!localPreview||!data||!recordLinks(m).some(s=>s.url===data.source))return null
+  if(!data||!recordLinks(m).some(s=>s.url===data.source))return null
   try{if(buildReplayFrames(data).length!==data.moves.length+1)return null;return data}catch{return null}
  }
  function dimensions(src){
@@ -290,7 +290,7 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
  const fields={[dates[i]]:m.date+'（'+m.precision+'）',赛事:m.event,局次:m.round,人物:m.people.join('、'),资料类型:m.type,原文语言:m.language,...(localPreview?{来源:m.sources.some(s=>/^https?:\/\//.test(s.url||''))?'sources':''}:{核实状态:conciseStatus,使用许可:m.licence}),贡献署名:m.credit}
  fields[dates[i]]=present(m.date)?m.date+(present(m.precision)?'（'+m.precision+'）':''):''
  fields.人物=m.people.filter(present).join('、')
- const matchDetail=localPreview&&isMatch(m)
+ const matchDetail=isMatch(m)
  const explicit=new Set(related.map(t=>t.id))
  const homeEvent=matchDetail?events.find(ev=>ev.id===m.eventId):null
  const matchRounds=new Set(m.roundRefs.map(r=>r.id))

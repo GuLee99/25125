@@ -275,7 +275,7 @@ body [data-b="feedback"] .contribute a.btn {
   .archive-axis.r2 > .row .axis-pair.axis-has-photo { display: grid; grid-template-columns: minmax(0,1fr); }
   .archive-axis.r2 > .row .axis-pair .axis-card,
   .archive-axis.r2 > .row:nth-child(even of .row:not([hidden])) .axis-pair .axis-card { grid-column: 1; grid-row: 1; justify-self: start; text-align: start; }
-  .archive-axis.r2 .axis-photo { display: none; }
+  .archive-axis.r2 > .row .axis-pair .axis-photo { display: block; grid-column: 1; grid-row: auto; justify-self: start; width: min(100%,420px); margin-top: 12px; }
   .archive-axis > .row:has(.axis-photo) { --axis-node-y: calc(var(--axis-date-size) * .575); }
 }
 

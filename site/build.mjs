@@ -148,6 +148,7 @@ const items=ids.flatMap(id=>{
   const name=manifest.media.includes(ref)?ref:ref.replace(/^Pasted image (\d{8})(\d{6})\.png$/,'pasted-$1-$2.png')
   if(!manifest.media.includes(name)||!fs.existsSync('media/'+name))continue
   if(!fs.existsSync('dist/'+name))fs.copyFileSync('media/'+name,'dist/'+name)
+  if(m.section==='时间线'&&!m.axisImage&&/\.(?:png|jpe?g|webp|gif)$/i.test(name))m.axisImage=name
   pictures[ref]??=`<figure data-gallery-file="${esc(name)}"><img loading="lazy" decoding="async" src="${esc(name)}" alt="${esc(m.title)}"></figure>`
  }
  add(id,body,m.related,html=>m.html=html,m.section,attachments)
@@ -171,5 +172,6 @@ execFileSync(process.execPath,['quartz/bootstrap-cli.mjs','build','-d',input,'-o
 for(const job of jobs)job()
 }
 const replayPath=path.resolve(mediaRoot,'../../本地预览/棋谱.json')
-const replayRecords=localPreview&&fs.existsSync(replayPath)?JSON.parse(read(replayPath)):{}
+const approvedReplayPath='site/replay-records.json'
+const replayRecords=localPreview&&fs.existsSync(replayPath)?JSON.parse(read(replayPath)):fs.existsSync(approvedReplayPath)?JSON.parse(read(approvedReplayPath)):{}
 render(items,process.env.GITHUB_REPOSITORY||manifest.repository,{copy,design,extras,events,localPreview,feedbackForm:pending.feedbackForm,replayRecords})
