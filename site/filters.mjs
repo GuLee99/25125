@@ -87,7 +87,7 @@ function update(){
 }
 for(const el of form.elements){
  if(!el.name||el===roundSelect)continue
- const v=initial.get(el.name)||(el.name==='type'&&search?'text-only':'')
+ const v=initial.get(el.name)||(el.name==='type'&&search?'all':'')
  if(el.options)selectValue(el,v)
  else el.value=v
 }

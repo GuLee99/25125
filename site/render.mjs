@@ -65,7 +65,7 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
  fs.writeFileSync('dist/'+file+'.html',koreanHTML(pageHTML))
  }
  const timelineItem=m=>m.section==='时间线'||m.section==='新闻与报道'
- const todayEntries=localPreview?items.filter(m=>timelineItem(m)&&/^\d{4}-\d{2}-\d{2}(?:$|[ T])/.test(m.date)).sort((a,b)=>a.date.localeCompare(b.date,'en')||a.id.localeCompare(b.id,'en')):[]
+ const todayEntries=items.filter(m=>timelineItem(m)&&/^\d{4}-\d{2}-\d{2}(?:$|[ T])/.test(m.date)).sort((a,b)=>a.date.localeCompare(b.date,'en')||a.id.localeCompare(b.id,'en'))
  const dayGroups=new Map()
  for(const item of todayEntries){
   const md=item.date.slice(5,10)
@@ -165,7 +165,7 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
  return `<div class="axis-pair${plate||m.axisImage?' axis-has-photo':''}"><div class="axis-card">${present(m.date)?`<p class="axis-date">${e(m.date)}</p>`:''}<h2>${axisHeading(m)}</h2><p class="axis-note" data-write="axis-${m.id}" aria-label="时间轴备注">${e(remark)}</p></div>${plate}${m.axisImage?`<figure class="axis-photo"><a href="${m.id}.html" aria-label="${e(m.title)}"><img loading="lazy" decoding="async" src="${e(m.axisImage)}" alt=""></a></figure>`:''}</div>`
  }
  names.forEach((n,i)=>{
- const axis=localPreview&&i===2
+ const axis=i===2
  const list=items.filter(m=>axis?timelineItem(m):m.section===n).sort((a,b)=>a.date.localeCompare(b.date,'en')||a.round.localeCompare(b.round,'zh',{numeric:true})||a.id.localeCompare(b.id,'en'))
  const available=events.filter(event=>list.some(m=>m.eventId===event.id))
  const eventOptions=available.map(ev=>`<option value="${ev.id}">${e(ev.title)}</option>`).join('')+(!localPreview&&list.some(m=>m.eventId==='unknown')?'<option value="unknown">不详</option>':'')
@@ -174,7 +174,7 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
  const val=(m,k)=>k==='year'?m.date.slice(0,4):m[k]
  const options=k=>[...new Set(list.map(m=>val(m,k)))].filter(v=>!localPreview||present(v))
  const searchFields=m=>{
-  const fields=[m.title,m.title_zh,m.title_ko,m.koOriginal,koreanText(m.title),m.date,m.type,koreanText(m.type),m.event,koreanText(m.event),m.round,koreanText(m.round),m.id,...(m.people||[]),...(m.people||[]).map(koreanText),...(m.sources||[]).map(x=>x.label)]
+  const fields=[m.title,m.title_zh,m.title_ko,m.koOriginal,koreanText(m.title),m.date,m.type,koreanText(m.type),m.event,koreanText(m.event),m.round,koreanText(m.round),m.id,...(m.people||[]),...(m.people||[]).map(koreanText),...(m.sources||[]).flatMap(x=>{let aliases=[];try{if(new URL(x.url).hostname.replace(/^www\./,'')==='eweiqi.com')aliases=['弈城','弈城围棋网','eweiqi','이청 바둑']}catch{}return [x.label,...aliases]})]
   const body=String(m.html||'').replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,' ').replace(/<[^>]*>/g,' ').replace(/&(?:nbsp|amp|lt|gt|quot|#\d+);/g,' ')
   return ' data-search-keys="'+e(fields.filter(Boolean).join('\n'))+'" data-search-body="'+e(body)+'"'
  }
@@ -187,7 +187,7 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
  page(files[i],n,{heading:`<h1>${field(files[i])}</h1>`,summary:`<p>${field(files[i]+"说明")}</p>`,filters:`
  <form>${i===0?searchControl:''}<label>赛事<select name="event"><option value="">全部</option>${eventOptions}</select></label>
  <label>局次<select name="round" disabled><option value="">先选择赛事</option>${roundOptions}</select></label>
- ${Object.entries(fields).map(([k,l])=>`<label>${l}<select name="${k}">${i===0&&k==='type'?'<option value="text-only" selected>仅文字</option><option value="all">全部</option>':'<option value="">全部</option>'}${options(k).map(x=>`<option>${e(x)}</option>`).join('')}</select></label>`).join('')}
+ ${Object.entries(fields).map(([k,l])=>`<label>${l}<select name="${k}">${i===0&&k==='type'?'<option value="text-only">仅文字</option><option value="all" selected>全部</option>':'<option value="">全部</option>'}${options(k).map(x=>`<option>${e(x)}</option>`).join('')}</select></label>`).join('')}
  ${i===2?'<label>时间顺序<select name="order"><option value="">正序</option><option value="desc">倒序</option></select></label>':''}<button type="reset">清除筛选</button></form>`,count:'<p role="status"></p>',list:`
  <section class="rows r${i}${axis?' archive-axis':''}"${axis?' aria-label="按日期排列的事件时间轴"':''}>${(i===1?list.flatMap(m=>(m.galleryImages||[]).map(src=>({...m,thumbnail:src,photoIndex:m.galleryImages.indexOf(src)}))):list).map(m=>`<div class="row" data-simplified="${simplified(m)}"${axis?` data-axis-id="${m.id}" data-stone="${stoneFor(m.id,m.type==='对局',m.timeline_note,replayRecords[m.id],m.status)}" data-axis-priority="${axisPriority(m)}"`:''} data-event="${m.eventId}" data-round="${m.roundRefs.map(r=>r.id).join(' ')}" data-day="${m.date}"${i===0?searchFields(m)+' data-media="'+mediaKind(m)+'"':''} ${Object.keys(fields).map(k=>'data-'+k+'="'+e(val(m,k))+'"').join(' ')}>
  ${axis?axisEntry(m):i===1?galleryCard(m):localPreview?rowMeta(m):`<label>${m.date}　·　${e(m.type)}</label><h2>${link(m)}</h2>${e(m.event)}　${e(m.round)}`}</div>`).join('')}</section>${axis&&!list.length?'<p class="axis-empty">时间轴还没有事件。在 Obsidian 写一篇时间线笔记并保存，就会按发生日期排在这里。</p>':''}<script type="module" src="filters.mjs"></script>`})
@@ -318,7 +318,7 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
 
  const siteName=url=>{
   const domain=new URL(url).hostname.replace(/^www\./,'')
-  return recordLinks(m).some(l=>l.url===url)?sourceName(url):({'bilibili.com':'哔哩哔哩','weibo.com':'微博','douyin.com':'抖音','v.douyin.com':'抖音','sports.sina.cn':'新浪体育','sports.sina.com.cn':'新浪体育','sports.sohu.com':'搜狐体育','sports.cctv.com':'央视体育','news.txwq.qq.com':'腾讯围棋','foxwq.com':'野狐围棋','news.tygem.com':'Tygem','class101.net':'CLASS101','photo.sina.cn':'新浪体育','slide.sports.sina.com.cn':'新浪体育','m.tygem.com':'Tygem','tygem.game.naver.com':'Tygem','nihonkiin.or.jp':'日本棋院','archive.nihonkiin.or.jp':'日本棋院存档','baduk.lg.co.kr':'LG杯官网','open.cyberoro.com':'CyberOro','cyberoro.com':'CyberOro','xportsnews.com':'Xports News','sportschosun.com':'Sports Chosun','yna.co.kr':'韩联社','h5.foxwq.com':'野狐围棋','info.archives.global.fujitsu':'富士通档案','baduk.hangame.com':'Hangame 围棋','m.bjnews.com.cn':'新京报','shaotianxiang.com':'邵天祥网站'}[domain]||domain)
+  return recordLinks(m).some(l=>l.url===url)?sourceName(url):({'eweiqi.com':'弈城围棋网','bilibili.com':'哔哩哔哩','weibo.com':'微博','douyin.com':'抖音','v.douyin.com':'抖音','sports.sina.cn':'新浪体育','sports.sina.com.cn':'新浪体育','sports.sohu.com':'搜狐体育','sports.cctv.com':'央视体育','news.txwq.qq.com':'腾讯围棋','foxwq.com':'野狐围棋','news.tygem.com':'Tygem','class101.net':'CLASS101','photo.sina.cn':'新浪体育','slide.sports.sina.com.cn':'新浪体育','m.tygem.com':'Tygem','tygem.game.naver.com':'Tygem','nihonkiin.or.jp':'日本棋院','archive.nihonkiin.or.jp':'日本棋院存档','baduk.lg.co.kr':'LG杯官网','open.cyberoro.com':'CyberOro','cyberoro.com':'CyberOro','xportsnews.com':'Xports News','sportschosun.com':'Sports Chosun','yna.co.kr':'韩联社','h5.foxwq.com':'野狐围棋','info.archives.global.fujitsu':'富士通档案','baduk.hangame.com':'Hangame 围棋','m.bjnews.com.cn':'新京报','shaotianxiang.com':'邵天祥网站'}[domain]||domain)
  }
  const metaRows=Object.entries(fields).filter(([,v])=>present(v)).map(([k,v])=>`<div><dt>${k}</dt><dd data-prop="${k}">${metadata(k,v)}</dd></div>`).join('')
  const sourceRows=m.sources.filter(s=>present(s.url)&&/^https?:\/\//.test(s.url)).map(s=>`<p class="bare-source"><a href="${e(s.url)}">${e(siteName(s.url))}</a></p>`).join('')
