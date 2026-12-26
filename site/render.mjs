@@ -325,14 +325,14 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
  if(m.galleryVideos){
   m.html=m.html.replace(/<img\b[^>]*\bsrc="([^"]+)"[^>]*>/g,(tag,src)=>m.galleryVideos[src]?galleryVideo(src,m.galleryVideos[src],m.title):tag)
  }
- const parts=m.html.split(/(?=<h2[^>]*>(?:原文|원문|翻译|译文|한국어 번역|編者注|编者注|资料索引|附图))/)
+ const parts=m.html.split(/(?=<h2[^>]*>(?:原文|원문|翻译|译文|한국어 번역|編者注|编者注|资料索引|关联条目|附图))/)
  const dual=parts.some(x=>/^<h2[^>]*>(?:原文|원문)/.test(x))&&parts.some(x=>/^<h2[^>]*>(翻译|译文|한국어 번역)/.test(x))
  const prose=dual?{body:'',original:'',translation:'',notes:''}:{body:''}
  const series=dual&&(m.translation_layout||parts.filter(x=>/^<h2[^>]*>(翻译|译文|한국어 번역)/.test(x)).length>1)
  let n=0,columns=[]
  for(const part of (dual?parts:[m.html])){
  if(!part.trim())continue
- const k=!dual?'body':/^<h2[^>]*>(?:原文|원문)/.test(part)?'original':/^<h2[^>]*>(翻译|译文|한국어 번역)/.test(part)?'translation':/^<h2[^>]*>(編者注|编者注)/.test(part)?'notes':/^<h2[^>]*>资料索引/.test(part)?'index':'body'
+ const k=!dual?'body':/^<h2[^>]*>(?:原文|원문)/.test(part)?'original':/^<h2[^>]*>(翻译|译文|한국어 번역)/.test(part)?'translation':/^<h2[^>]*>(編者注|编者注|关联条目)/.test(part)?'notes':/^<h2[^>]*>资料索引/.test(part)?'index':'body'
  const group=series&&(k==='original'||k==='translation')
  const code=group?'version'+n++:k
  const partHeading=part.split('</h2>')[0]
