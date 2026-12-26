@@ -10,6 +10,10 @@ const localGalleryCSS='[data-page=gallery] .r1{display:block!important;column-co
 const names=['新闻与报道','画廊','时间线'], files=['news','gallery','timeline'], dates=['发布日期','拍摄日期','事件日期']
 export function render(items,repo,{copy,design,extras,events,localPreview=false,feedbackForm,replayRecords={}}){
  copy={...copyDefaults,...copy}
+ const unset=new Set(['','未指定','未填写','待填写','未填','不详','未知','无','暂无','—','-','无关联赛事','未登记','미상','미지정','미작성','알 수 없음','unknown','unspecified'])
+ const present=v=>v!=null&&!unset.has(String(v).trim().toLowerCase())
+ const tokens=(values,separator=' · ')=>values.filter(present).map(e).join(separator)
+ const displayTitle=m=>present(m.title)?m.title:(m.section==='画廊'?'图像档案':m.id)
  if(localPreview){
   for(const key of ['授权标签','授权输入提示','许可标签'])delete copy[key]
   for(const key of ['投稿隐私说明','条目投稿隐私说明','补充资料说明']){
@@ -26,11 +30,11 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
  const field=k=>`<span data-copy="${k}" style="font:inherit;color:inherit;letter-spacing:inherit">${formatted(k,copy[k])}</span>`
  const tag=m=>!localPreview&&m.example?`<small>${field('示例标记')}</small>`:''
  const simplified=m=>!!m&&(/^(简体中文|简中|中文简体|zh-Hans|zh-CN)$/i.test(m.language)||m.language==='中文'&&/<h2[^>]*>原文[^<]*简体中文/.test(m.html||''))
- const translatedTitle=m=>typeof m.title_zh==='string'&&m.title_zh.trim()?m.title_zh.trim():''
- const koTitle=m=>{const k=typeof m.title_ko==='string'&&m.title_ko.trim()?m.title_ko.trim():localPreview&&m.koOriginal?koreanText(m.koOriginal).replace(/^\d{4}\s*/,''):koreanText(m.title);return k&&(k!==m.title||translatedTitle(m))?k:''}
+ const translatedTitle=m=>typeof m.title_zh==='string'&&present(m.title_zh)?m.title_zh.trim():''
+ const koTitle=m=>{if(!present(m.title))return m.section==='画廊'?'이미지 자료':'';const k=typeof m.title_ko==='string'&&present(m.title_ko)?m.title_ko.trim():localPreview&&m.koOriginal?koreanText(m.koOriginal).replace(/^\d{4}\s*/,''):koreanText(m.title);return k&&(k!==m.title||translatedTitle(m))?k:''}
  const foreignLang=m=>/\p{Script=Hangul}/u.test(m.title)?'ko':/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(m.title)?'ja':/^[\p{ASCII}]+$/u.test(m.title)?'en':m.language==='日语'?'ja':'zh-Hans'
  const titleAttrs=m=>(koTitle(m)?' data-ko="'+e(koTitle(m))+'"':'')+(translatedTitle(m)?' data-zh-title="'+e(translatedTitle(m))+'"':'')
- const titleBody=(m,editable=false)=>translatedTitle(m)?'<span class="foreign-original" lang="'+foreignLang(m)+'"'+(editable?' data-title':'')+'>'+formatted(m.id,m.title)+'</span>':editable?formatted(m.id,m.title):e(m.title)
+ const titleBody=(m,editable=false)=>translatedTitle(m)?'<span class="foreign-original" lang="'+foreignLang(m)+'"'+(editable?' data-title':'')+'>'+formatted(m.id,m.title)+'</span>':editable&&present(m.title)?formatted(m.id,m.title):e(displayTitle(m))
  const link=m=>'<a '+(translatedTitle(m)?'class="foreign-report-title" ':'')+'data-simplified="'+simplified(m)+'" href="'+m.id+'.html"'+titleAttrs(m)+'>'+titleBody(m)+' '+tag(m)+'</a>'
 
  if(repo&&!/^[\w.-]+\/[\w.-]+$/.test(repo))throw Error('repository')
@@ -87,7 +91,7 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
  const unreadKo=m=>String(m.title_ko||koTitle(m)||(/\p{Script=Hangul}/u.test(m.title)?m.title:'')).trim()
  const unreadItems=items.filter(m=>m.section==='新闻与报道'&&!/^(赛场战报|古力抖音|视频索引)$/.test(m.type)&&!m.example)
  const unreadArchive=`<div class="home-reading-head"><h2>${localizedField('未读档案标题','未读档案标题韩')}</h2><button type="button" class="home-read-next" data-unread-next><span data-interface="zh">换一组</span><span data-interface="ko" lang="ko" hidden>다른 기록</span></button></div>
- <div class="home-unread-grid" data-unread-grid>${unreadItems.map(m=>`<article data-unread-card="${e(m.id)}" data-unread-zh="${unreadZh(m)?1:0}" data-unread-ko="${unreadKo(m)?1:0}" hidden><div class="home-card-meta"><time>${e(m.date)}</time><span data-interface="zh">${e(m.type)}</span><span data-interface="ko" lang="ko" hidden>${e(koreanText(m.type)||m.type)}</span></div><h3><a href="${e(m.id)}.html"><span data-interface="zh">${e(unreadZh(m))}</span><span data-interface="ko" lang="ko" hidden>${e(unreadKo(m))}</span></a></h3></article>`).join('')}</div>
+ <div class="home-unread-grid" data-unread-grid>${unreadItems.map(m=>`<article data-unread-card="${e(m.id)}" data-unread-zh="${unreadZh(m)?1:0}" data-unread-ko="${unreadKo(m)?1:0}" hidden><div class="home-card-meta">${present(m.date)?'<time>'+e(m.date)+'</time>':''}${present(m.type)?'<span data-interface="zh">'+e(m.type)+'</span><span data-interface="ko" lang="ko" hidden>'+e(koreanText(m.type)||m.type)+'</span>':''}</div><h3><a href="${e(m.id)}.html"><span data-interface="zh">${e(unreadZh(m))}</span><span data-interface="ko" lang="ko" hidden>${e(unreadKo(m))}</span></a></h3></article>`).join('')}</div>
  <p class="home-unread-empty" data-unread-empty hidden><span data-interface="zh">暂时没有未读档案。</span><span data-interface="ko" lang="ko" hidden>아직 읽지 않은 기록이 없습니다.</span></p>`
  const profileArchive=`<div class="home-reading-head"><h2>${localizedField('棋手小传标题','棋手小传标题韩')}</h2></div><div class="home-profile-grid">
  <article class="home-profile" data-person="gu"><div class="home-profile-seal" aria-hidden="true"><span data-interface="zh">古</span><span data-interface="ko" hidden>구</span></div><div><h3>${localizedField('古力姓名','古力姓名韩')}</h3><p class="home-profile-meta">${localizedField('古力生年','古力生年韩')}</p><p class="home-profile-copy">${localizedField('古力小传','古力小传韩')}</p><p class="home-profile-sources"><a href="https://wqwh.weiqi.org.cn/%E5%8F%A4%E5%8A%9B%EF%BC%8C%E6%A3%8B%E5%9D%9B%E5%85%AB%E5%86%A0%E7%8E%8B%E4%BC%A0%E5%A5%87/"><span data-interface="zh">中国围棋协会</span><span data-interface="ko" lang="ko" hidden>중국바둑협회</span></a> · <a href="https://qipai.people.com.cn/n/2014/0124/c374123-24219991.html"><span data-interface="zh">人民网</span><span data-interface="ko" lang="ko" hidden>인민망</span></a></p></div></article>
@@ -113,9 +117,6 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
  <label>资料出处<textarea name="source" placeholder="链接、页码或时间码"></textarea></label>
  <button type="submit" disabled>复制反馈草稿</button></form><p id="copyStatus" role="status"></p><script type="module" src="board.mjs"></script>`),
  history:'<h2>查看公开讨论</h2>'+(repo?`<a href="${gh}/issues?q=is%3Aissue+is%3Aopen">开放中的留言</a><a href="${gh}/issues?q=is%3Aissue+is%3Aclosed">已关闭的留言</a><a href="${gh}/pulls">审核中的修改稿</a>`:'绑定仓库后可前往 GitHub 查看开放和已关闭的留言。')})
- const unset=new Set(['','未指定','未填写','待填写','未填','不详','未知','无','暂无','—','-'])
- const present=v=>v!=null&&!unset.has(String(v).trim())
- const tokens=(values,separator=' · ')=>values.filter(present).map(e).join(separator)
  const axisPriority=m=>['1','2','3'].includes(String(m.timeline_priority))?String(m.timeline_priority):m.section==='新闻与报道'?'3':'2'
  function axisHeading(m){
  const parts=m.title.match(/^(.*?)\s*[·・]\s*(第\s*[0-9０-９一二三四五六七八九十百零〇]+\s*局)$/u)
@@ -161,18 +162,18 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
  const game=localRecord(m)
  const plate=game&&!game.partial&&game.moves.length?`<figure class="axis-photo plate"><a href="${m.id}.html#folio" data-plate="${e(JSON.stringify(game))}"><span class="replay-board-host"></span><span class="plate-title" data-caption-ko="${e(koTitle(m))}">${e(m.title)}</span></a></figure>`:''
 
- const remark=typeof m.timeline_note==='string'?m.timeline_note.trim():''
+ const remark=typeof m.timeline_note==='string'&&present(m.timeline_note)?m.timeline_note.trim():''
  return `<div class="axis-pair${plate||m.axisImage?' axis-has-photo':''}"><div class="axis-card">${present(m.date)?`<p class="axis-date">${e(m.date)}</p>`:''}<h2>${axisHeading(m)}</h2><p class="axis-note" data-write="axis-${m.id}" aria-label="时间轴备注">${e(remark)}</p></div>${plate}${m.axisImage?`<figure class="axis-photo"><a href="${m.id}.html" aria-label="${e(m.title)}"><img loading="lazy" decoding="async" src="${e(m.axisImage)}" alt=""></a></figure>`:''}</div>`
  }
  names.forEach((n,i)=>{
  const axis=i===2
  const list=items.filter(m=>axis?timelineItem(m):m.section===n).sort((a,b)=>a.date.localeCompare(b.date,'en')||a.round.localeCompare(b.round,'zh',{numeric:true})||a.id.localeCompare(b.id,'en'))
  const available=events.filter(event=>list.some(m=>m.eventId===event.id))
- const eventOptions=available.map(ev=>`<option value="${ev.id}">${e(ev.title)}</option>`).join('')+(!localPreview&&list.some(m=>m.eventId==='unknown')?'<option value="unknown">不详</option>':'')
+ const eventOptions=available.map(ev=>`<option value="${ev.id}">${e(ev.title)}</option>`).join('')
  const roundOptions=available.flatMap(ev=>ev.rounds.map(r=>`<option data-parent="${ev.id}" value="${r.id}">${e(r.title)}</option>`)).join('')
  const fields={type:'资料类型',year:i===0?'年份':dates[i]+' · 年份'}
  const val=(m,k)=>k==='year'?m.date.slice(0,4):m[k]
- const options=k=>[...new Set(list.map(m=>val(m,k)))].filter(v=>!localPreview||present(v))
+ const options=k=>[...new Set(list.map(m=>val(m,k)))].filter(present)
  const searchFields=m=>{
   const fields=[m.title,m.title_zh,m.title_ko,m.koOriginal,koreanText(m.title),m.date,m.type,koreanText(m.type),m.event,koreanText(m.event),m.round,koreanText(m.round),m.id,...(m.people||[]),...(m.people||[]).map(koreanText),...(m.sources||[]).flatMap(x=>{let aliases=[];try{if(new URL(x.url).hostname.replace(/^www\./,'')==='eweiqi.com')aliases=['弈城','弈城围棋网','eweiqi','이청 바둑']}catch{}return [x.label,...aliases]})]
   const body=String(m.html||'').replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,' ').replace(/<[^>]*>/g,' ').replace(/&(?:nbsp|amp|lt|gt|quot|#\d+);/g,' ')
@@ -190,7 +191,7 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
  ${Object.entries(fields).map(([k,l])=>`<label>${l}<select name="${k}">${i===0&&k==='type'?'<option value="text-only">仅文字</option><option value="all" selected>全部</option>':'<option value="">全部</option>'}${options(k).map(x=>`<option>${e(x)}</option>`).join('')}</select></label>`).join('')}
  ${i===2?'<label>时间顺序<select name="order"><option value="">正序</option><option value="desc">倒序</option></select></label>':''}<button type="reset">清除筛选</button></form>`,count:'<p role="status"></p>',list:`
  <section class="rows r${i}${axis?' archive-axis':''}"${axis?' aria-label="按日期排列的事件时间轴"':''}>${(i===1?list.flatMap(m=>(m.galleryImages||[]).map(src=>({...m,thumbnail:src,photoIndex:m.galleryImages.indexOf(src)}))):list).map(m=>`<div class="row" data-simplified="${simplified(m)}"${axis?` data-axis-id="${m.id}" data-stone="${stoneFor(m.id,m.type==='对局',m.timeline_note,replayRecords[m.id],m.status)}" data-axis-priority="${axisPriority(m)}"`:''} data-event="${m.eventId}" data-round="${m.roundRefs.map(r=>r.id).join(' ')}" data-day="${m.date}"${i===0?searchFields(m)+' data-media="'+mediaKind(m)+'"':''} ${Object.keys(fields).map(k=>'data-'+k+'="'+e(val(m,k))+'"').join(' ')}>
- ${axis?axisEntry(m):i===1?galleryCard(m):localPreview?rowMeta(m):`<label>${m.date}　·　${e(m.type)}</label><h2>${link(m)}</h2>${e(m.event)}　${e(m.round)}`}</div>`).join('')}</section>${axis&&!list.length?'<p class="axis-empty">时间轴还没有事件。在 Obsidian 写一篇时间线笔记并保存，就会按发生日期排在这里。</p>':''}<script type="module" src="filters.mjs"></script>`})
+ ${axis?axisEntry(m):i===1?galleryCard(m):rowMeta(m)}</div>`).join('')}</section>${axis&&!list.length?'<p class="axis-empty">时间轴还没有事件。在 Obsidian 写一篇时间线笔记并保存，就会按发生日期排在这里。</p>':''}<script type="module" src="filters.mjs"></script>`})
  })
 
  const isMatch=m=>m.section==='时间线'&&m.type==='对局'
@@ -219,7 +220,7 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
    return '<h2>'+heading+'</h2>'+(entries.length?'<ul>'+entries.map(m=>'<li>'+link(m)+(present(m.date)?' · '+e(m.date):'')+'</li>').join('')+'</ul>':'<p>暂无关联条目</p>')
   }
  // Only rendered notes and registered events are eligible; no private or missing targets.
- const graphEntry=m=>({id:m.id,zh:translatedTitle(m)||m.title,ko:koTitle(m)||m.title,kind:m.section==='画廊'?'gallery':m.section==='时间线'?'timeline':'news',href:m.id+'.html'})
+ const graphEntry=m=>({id:m.id,zh:translatedTitle(m)||displayTitle(m),ko:koTitle(m)||displayTitle(m),kind:m.section==='画廊'?'gallery':m.section==='时间线'?'timeline':'news',href:m.id+'.html'})
  const graphEvent=ev=>({id:ev.id,zh:ev.title,ko:koreanText(ev.title)||ev.title,kind:'event',href:localPreview?ev.id+'.html':'timeline.html?event='+encodeURIComponent(ev.id)})
  function graphPanel(root,neighbours,edges){
   const nodes=[root,...new Map(neighbours.filter(n=>n.id!==root.id).map(n=>[n.id,n])).values()]
@@ -277,7 +278,7 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
   const button=(item,previous)=>{
    if(!item)return '<span class="entry-pager-empty" aria-hidden="true"></span>'
    const zh=previous?'上一条':'下一条',ko=previous?'이전':'다음',dir=previous?'prev':'next'
-   const titleZh=translatedTitle(item)||item.title,titleKo=koTitle(item)||item.title
+   const titleZh=translatedTitle(item)||displayTitle(item),titleKo=koTitle(item)||displayTitle(item)
    return `<a class="entry-page-link entry-page-${dir}" rel="${dir}" href="${item.id}.html" title="${e(titleZh)}"><span class="entry-pager-arrow" aria-hidden="true">${previous?'‹':'›'}</span><span class="entry-pager-label"><span data-interface="zh">${zh}</span><span data-interface="ko" lang="ko" hidden>${ko}</span></span><span class="entry-pager-title"><span data-interface="zh">${e(titleZh)}</span><span data-interface="ko" lang="ko" hidden>${e(titleKo)}</span></span></a>`
   }
   return '<nav class="entry-pager" aria-label="相邻条目 / 이전·다음 자료">'+button(list[at-1],true)+button(list[at+1],false)+'</nav>'
@@ -287,10 +288,8 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
  const related=items.filter(t=>m.related.includes(t.id)||t.related.includes(m.id))
  const conciseStatus=['有来源','未核实','已核实'].includes(m.status)?m.status:m.status==='没核实'?'未核实':['已核对','原帖未找到 · 同期原始报道已核对'].includes(m.status)?'已核实':m.sources.some(s=>/^https?:\/\//.test(s.url||''))?'有来源':'未核实'
  const fields={[dates[i]]:m.date+'（'+m.precision+'）',赛事:m.event,局次:m.round,人物:m.people.join('、'),资料类型:m.type,原文语言:m.language,...(localPreview?{来源:m.sources.some(s=>/^https?:\/\//.test(s.url||''))?'sources':''}:{核实状态:conciseStatus,使用许可:m.licence}),贡献署名:m.credit}
- if(localPreview){
-  fields[dates[i]]=present(m.date)?m.date+(present(m.precision)?'（'+m.precision+'）':''):''
-  fields.人物=m.people.filter(present).join('、')
- }
+ fields[dates[i]]=present(m.date)?m.date+(present(m.precision)?'（'+m.precision+'）':''):''
+ fields.人物=m.people.filter(present).join('、')
  const matchDetail=localPreview&&isMatch(m)
  const explicit=new Set(related.map(t=>t.id))
  const homeEvent=matchDetail?events.find(ev=>ev.id===m.eventId):null
@@ -348,7 +347,7 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
  prose.original=`<div class="versions" style="--versions:${count}">${columns.join('')}</div>`
  delete prose.translation
  }
- page(m.id,m.title,{back:`<div class="archive-back-row"><a class="archive-back" href="${files[i]}.html"><span class="archive-back-arrow" aria-hidden="true">←</span> 返回${field(files[i])}</a><span class="archive-entry-id">${m.id}</span>${tag(m)}</div>`,heading:`<h1${translatedTitle(m)?' class="foreign-report-title"':' data-title'}${titleAttrs(m)}>${titleBody(m,true)}</h1>
+ page(m.id,displayTitle(m),{back:`<div class="archive-back-row"><a class="archive-back" href="${files[i]}.html"><span class="archive-back-arrow" aria-hidden="true">←</span> 返回${field(files[i])}</a><span class="archive-entry-id">${m.id}</span>${tag(m)}</div>`,heading:`<h1${translatedTitle(m)?' class="foreign-report-title"':' data-title'}${titleAttrs(m)}>${titleBody(m,true)}</h1>
  ${m.example?'<p class="warning">示例条目，仅演示归档格式，不作史料引用。</p>':''}
  ${graphForEntry(m)}`,...(metaRows||!localPreview||matchDetail?{meta:`${metaRows?`<dl>${metaRows}</dl>`:''}${matchDetail?`<div data-b="record" class="detail-record">${matchRecord(m)}</div>`:''}`}:{}),...prose,body:`
  ${i===1?(m.galleryImages||[]).filter(src=>!m.html.includes('src="'+src+'"')&&!m.html.includes('poster="'+src+'"')).map(src=>`<figure><img loading="lazy" src="${e(src)}" alt="${e(m.title)}"></figure>`).join(''):''}
