@@ -93,7 +93,7 @@ export function prepare(text,ids,images,related=[],reference=()=>null,removed=ne
   const content=url?'<img loading="lazy" decoding="async" src="'+esc(url)+'" alt="'+esc(alt)+'">':'〔附件未找到或格式不支持〕'
   return hold('<span class="local-attachment-image" data-local-markdown="'+esc(full)+'">'+content+'</span>')
  })
- if(/!\s*\[|<|%%|^\s*\[.*\]:/m.test(clean))throw Error('不支持 HTML、嵌入或注释，请使用工具栏')
+ if(/![ \t]*\[|<|%%|^\s*\[.*\]:/m.test(clean))throw Error('不支持 HTML、嵌入或注释，请使用工具栏')
 
  const markdown=clean.replace(/\[\[([^\[\]\n]+)\]\]/g,(full,value)=>{
   const ref=reference(value)
