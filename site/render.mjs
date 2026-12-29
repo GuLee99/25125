@@ -330,6 +330,12 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
  if(m.galleryVideos){
   m.html=m.html.replace(/<img\b[^>]*\bsrc="([^"]+)"[^>]*>/g,(tag,src)=>m.galleryVideos[src]?galleryVideo(src,m.galleryVideos[src],m.title):tag)
  }
+ // Distinguish the two principal editorial sections from ordinary green subheadings.
+ if(m.section==='新闻与报道')m.html=m.html.replace(/<strong>([^<>]{1,80})<\/strong>/g,(tag,label)=>{
+  const text=label.trim()
+  const principal=/^(?:全文摘要|(?:[中英韩日]文|韩语|英语|日语)?原文节选(?:译文)?|节选译文|资料摘记与原文节选|전체(?: 내용)? 요약|전문 요약|(?:(?:영어|한국어|중국어|일본어) )?원문 발췌(?: 번역)?|발췌 번역|자료 정리 및 원문 발췌 번역)(?:\s*[（(][^）)]+[）)])?$/.test(text)
+  return principal?'<strong class="archive-major-heading">'+label+'</strong>':tag
+ })
  const parts=m.html.split(/(?=<h2[^>]*>(?:原文|원문|翻译|译文|한국어 번역|編者注|编者注|资料索引|关联条目|附图))/)
  const dual=parts.some(x=>/^<h2[^>]*>(?:原文|원문)/.test(x))&&parts.some(x=>/^<h2[^>]*>(翻译|译文|한국어 번역)/.test(x))
  const prose=dual?{body:'',original:'',translation:'',notes:''}:{body:''}

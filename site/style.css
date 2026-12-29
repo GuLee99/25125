@@ -298,6 +298,13 @@ body:is([data-page="article"], [data-page="parallel"]) [data-write] strong {
   overflow-wrap: anywhere;
 }
 
+/* Major editorial labels are intentionally visually distinct from green subheadings. */
+body:is([data-page="article"], [data-page="parallel"]) [data-write] strong.archive-major-heading {
+  background: #e9e4db;
+  border-color: #b9ad9c;
+  color: #493c31;
+}
+
 /* Local game detail embeds. */
 .match-record { display: block; width: 100%; height: clamp(660px, 115vw, 900px); border: 1px solid currentColor; background: #fff; }
 .event-matches li { margin-block: .55em; }
