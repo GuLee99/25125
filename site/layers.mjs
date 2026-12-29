@@ -215,12 +215,22 @@ export function updateCurrentArchive(doc,now=new Date()){
  block.hidden=!count
  return count
 }
+// Keep the highest-ranked historical entries, then choose a deterministic
+// daily sample of the supplemental entries. The current Beijing date is the
+// seed, so repeated rendering and language changes do not shuffle the list.
+export function chooseTodayEvents(events,seed,max=3){
+ const priority=e=>['1','2','3'].includes(String(e.dataset.todayPriority))?Number(e.dataset.todayPriority):3
+ const hash=text=>{let h=2166136261;for(const ch of text)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
+ const ranked=events.map((event,index)=>({event,index,priority:priority(event),score:hash(seed+'|'+(event.dataset.todayId||index))}))
+ ranked.sort((a,b)=>a.priority-b.priority||(a.priority===3?a.score-b.score:0)||a.index-b.index)
+ return new Set(ranked.slice(0,max).map(x=>x.event))
+}
 export function updateTodayArchive(doc,now=new Date()){
  updateCurrentArchive(doc,now)
  const block=doc.querySelector('[data-today-archive]')
  if(!block)return 0
  const items=[...block.querySelectorAll('[data-today-date]')]
- const md=archiveDate(now).slice(5)
+ const date=archiveDate(now),md=date.slice(5)
  // Use a leap-year calendar so the annual sequence includes February 29.
  const day=key=>Date.UTC(2000,Number(key.slice(0,2))-1,Number(key.slice(3)))/86400000
  const current=day(md)
@@ -237,6 +247,11 @@ export function updateTodayArchive(doc,now=new Date()){
   const state=visible.get(item)||''
   item.hidden=!state
   if(item.dataset.todayState!==state)item.dataset.todayState=state
+  if(state){
+   const entries=[...item.querySelectorAll('.today-events > li')]
+   const selected=chooseTodayEvents(entries,date+'|'+item.dataset.todayDate)
+   for(const entry of entries)entry.hidden=!selected.has(entry)
+  }
   if(state==='today')item.setAttribute('aria-current','date')
   else item.removeAttribute('aria-current')
  }
@@ -252,7 +267,7 @@ export function updateTodayArchive(doc,now=new Date()){
   }else empty.removeAttribute('aria-current')
  }
  block.hidden=!items.length
- return today?today.item.querySelectorAll('.today-events > li').length:0
+ return today?[...today.item.querySelectorAll('.today-events > li')].filter(e=>!e.hidden).length:0
 }
 if(typeof window!=='undefined'&&document.querySelector('[data-today-archive],[data-current-archive]')){
  const refreshToday=()=>updateTodayArchive(document)
