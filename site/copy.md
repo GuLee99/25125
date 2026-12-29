@@ -2,7 +2,7 @@
 馆名: "此劫无解"
 页眉: operate by X:@huoxiaqudeliyou
 题签: 施工中…出现的任何BUG都是我的错
-首页标题: 25/1/25 ｜ 6/17 7/16
+首页标题: 今天
 简介: ""
 news: 新闻
 gallery: 画廊
