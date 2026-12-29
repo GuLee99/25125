@@ -1176,3 +1176,21 @@ body[data-page=home] .hero [data-sub="kicker"] {
 }
 
 body[data-page=home] .hero [data-sub="kicker"] > [data-copy="题签"] {font-size:inherit!important;letter-spacing:inherit!important;}
+
+/* Gallery-only masonry: each column flows independently at the original image ratio. */
+body[data-page=gallery] .r1{
+ display:block!important;column-count:2;column-gap:16px;column-fill:balance;
+}
+body[data-page=gallery] .r1>.row{
+ display:block!important;break-inside:avoid;break-inside:avoid-column;
+ width:100%;min-width:0;margin:0 0 16px;padding:0!important;overflow:visible;
+}
+body[data-page=gallery] .r1>.row[hidden]{display:none!important}
+body[data-page=gallery] .r1>.row>a{display:block;line-height:0}
+body[data-page=gallery] .r1>.row :is(img,video){
+ display:block;width:100%;height:auto!important;max-width:100%;object-fit:contain;
+}
+@media(max-width:600px){
+ body[data-page=gallery] .r1{column-gap:10px}
+ body[data-page=gallery] .r1>.row{margin-bottom:10px}
+}
