@@ -1167,10 +1167,12 @@ body[data-page] [data-push-controls] [hidden] {display:none!important}
 
 /* Numeric archive kicker: wider tracking, an airy secondary heading. */
 body[data-page=home] .hero [data-sub="kicker"] {
-  font-size:clamp(16px,2.4vw,21px);line-height:1.55;
-  letter-spacing:.18em;text-indent:.18em;
+  font-size:clamp(16px,2.4vw,21px)!important;line-height:1.55;
+  letter-spacing:.18em!important;text-indent:.18em;
   font-variant-numeric:lining-nums tabular-nums;white-space:nowrap;
 }
 @media(max-width:600px) {
-  body[data-page=home] .hero [data-sub="kicker"] {font-size:clamp(16px,4.4vw,19px);letter-spacing:.16em;text-indent:.16em;}
+  body[data-page=home] .hero [data-sub="kicker"] {font-size:clamp(16px,4.4vw,19px)!important;letter-spacing:.16em!important;text-indent:.16em;}
 }
+
+body[data-page=home] .hero [data-sub="kicker"] > [data-copy="题签"] {font-size:inherit!important;letter-spacing:inherit!important;}
