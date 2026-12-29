@@ -60,6 +60,7 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
  fs.writeFileSync('dist/theme.css',css(JSON.parse(fs.readFileSync('site/theme.json','utf8'))))
  const styleVersion=createHash('sha256').update(fs.readFileSync('dist/style.css')).digest('hex').slice(0,10)
  const layersVersion=createHash('sha256').update(fs.readFileSync('dist/layers.mjs')).digest('hex').slice(0,10)
+ const filtersVersion=createHash('sha256').update(fs.readFileSync('dist/filters.mjs')).digest('hex').slice(0,10)
  function page(file,title,blocks,kind=file){
  const tabTitle=file==='index'?'首页':file==='board'?(copy.留言板||title):(copy[file]||title)
  const tabSuffix='25125'
@@ -196,7 +197,7 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
  ${Object.entries(fields).map(([k,l])=>`<label>${l}<select name="${k}">${i===0&&k==='type'?'<option value="text-only">仅文字</option><option value="all" selected>全部</option>':'<option value="">全部</option>'}${options(k).map(x=>`<option>${e(x)}</option>`).join('')}</select></label>`).join('')}
  ${i===2?'<label>时间顺序<select name="order"><option value="">正序</option><option value="desc">倒序</option></select></label>':''}<button type="reset">清除筛选</button></form>`,count:'<p role="status"></p>',list:`
  <section class="rows r${i}${axis?' archive-axis':''}"${axis?' aria-label="按日期排列的事件时间轴"':''}>${(i===1?list.flatMap(m=>(m.galleryImages||[]).map(src=>({...m,thumbnail:src,photoIndex:m.galleryImages.indexOf(src)}))):list).map(m=>`<div class="row" data-simplified="${simplified(m)}"${axis?` data-axis-id="${m.id}" data-stone="${stoneFor(m.id,m.type==='对局',m.timeline_note,replayRecords[m.id],m.status)}" data-axis-priority="${axisPriority(m)}"`:''} data-event="${m.eventId}" data-round="${m.roundRefs.map(r=>r.id).join(' ')}" data-day="${m.date}"${i===0?searchFields(m)+' data-media="'+mediaKind(m)+'"':''} ${Object.keys(fields).map(k=>'data-'+k+'="'+e(val(m,k))+'"').join(' ')}>
- ${axis?axisEntry(m):i===1?galleryCard(m):rowMeta(m)+reactionMarkup(m)}</div>`).join('')}</section>${axis&&!list.length?'<p class="axis-empty">时间轴还没有事件。在 Obsidian 写一篇时间线笔记并保存，就会按发生日期排在这里。</p>':''}<script type="module" src="filters.mjs"></script>`})
+ ${axis?axisEntry(m):i===1?galleryCard(m):rowMeta(m)+reactionMarkup(m)}</div>`).join('')}</section>${axis&&!list.length?'<p class="axis-empty">时间轴还没有事件。在 Obsidian 写一篇时间线笔记并保存，就会按发生日期排在这里。</p>':''}<script type="module" src="filters.mjs?v=${filtersVersion}"></script>`})
  })
 
  const isMatch=m=>m.section==='时间线'&&m.type==='对局'

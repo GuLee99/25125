@@ -199,6 +199,10 @@ body [data-b="feedback"] .contribute a.btn {
   margin-block-end: clamp(16px, 2.5vw, 32px);
   border: 0;
 }
+/* Close up supplemental clusters, without affecting primary/ordinary events. */
+.archive-axis.r2 > .row[data-axis-spacing="compact"] { margin-block-end: clamp(2px,.25vw,4px); }
+.archive-axis.r2 > .row[data-axis-spacing="same-day"] { margin-block-end: 0; }
+.archive-axis.r2 > .row[data-axis-spacing="media"] { margin-block-end: clamp(8px,1vw,12px); }
 .archive-axis.r2 > .row[hidden] { display: none !important; }
 .archive-axis.r2 > .row::before {
   content: "";
@@ -609,7 +613,7 @@ body[data-page] :is(select:has(option:checked:not([value=""])),input[type=date]:
 body[data-page] .gloss-popover{background:var(--paper);border-radius:1px;box-shadow:0 4px 20px #15171620;border-top:2px solid var(--gold)!important}
 body .archive-axis.r2 .row{--axis-accent:var(--jade);--axis-title-ink:var(--ink);--axis-note-ink:var(--blue);--axis-ink:var(--line)}
 body .archive-axis.r2 .row[data-axis-priority="1"]{--axis-accent:var(--accent);--axis-title-ink:var(--ink);--axis-note-ink:#364e60}
-body .archive-axis.r2 .row[data-axis-priority="3"]{--axis-accent:#666762;--axis-title-ink:#414141;--axis-note-ink:#595959}
+body .archive-axis.r2 .row[data-axis-priority="3"]{--axis-accent:#666762;--axis-title-ink:#646860;--axis-note-ink:#595959}
 body .archive-axis.r2 .axis-card{align-self:center}
 body .archive-axis.r2 .axis-card h2 a{color:var(--axis-title-ink)}
 body .archive-axis.r2 .axis-photo.plate{width:min(100%,420px)}

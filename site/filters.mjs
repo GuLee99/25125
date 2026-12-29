@@ -77,6 +77,15 @@ function update(){
   const ordered=params.get('order')==='desc'?[...rows].reverse():rows
   const parent=rows[0]?.parentNode
   if(parent&&ordered.some((r,i)=>parent.children[i]!==r))parent.append(...ordered)
+  // Compact only neighboring visible supplemental events, respecting filters and order.
+  for(const row of rows)delete row.dataset.axisSpacing
+  const visible=ordered.filter(row=>!row.hidden)
+  for(let i=0;i<visible.length-1;i++){
+   const current=visible[i],next=visible[i+1]
+   if(current.dataset.axisPriority!=='3'||next.dataset.axisPriority!=='3')continue
+   const photo=current.querySelector('.axis-photo')||next.querySelector('.axis-photo')
+   current.dataset.axisSpacing=photo?'media':current.dataset.day===next.dataset.day?'same-day':'compact'
+  }
  }
  const count=rows.filter(r=>!r.hidden).length
  const status=document.querySelector('[role=status]')
