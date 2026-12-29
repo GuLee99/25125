@@ -1,0 +1,46 @@
+.archive-reactions{display:block!important;position:relative;grid-column:1/-1;min-width:0;margin:.5rem 0 .1rem;font-family:inherit;color:inherit;letter-spacing:normal;line-height:1.2}
+.archive-reactions-detail{margin:1.2rem 0}
+.archive-reaction-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.archive-reaction-label{font-size:.86rem;opacity:.8;margin-inline-end:3px}
+.archive-reaction-chip,.archive-reaction-add{appearance:none!important;display:inline-flex!important;align-items:center;justify-content:center;gap:4px;min-height:36px;min-width:36px;padding:3px 8px!important;margin:0!important;border:1px solid color-mix(in srgb,currentColor 26%,transparent)!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;color:inherit!important;cursor:pointer;line-height:1!important}
+.archive-reaction-chip img{display:block!important;width:28px!important;height:28px!important;max-width:28px!important;object-fit:contain;border-radius:3px!important;mix-blend-mode:normal}
+.archive-reaction-chip.is-selected{border-color:#647769!important;background:#dce8dd!important;color:#263b2c!important}
+.archive-reaction-chip:disabled,.archive-reaction-add:disabled{opacity:.55;cursor:default}
+.archive-reaction-add{font:20px/1 system-ui,sans-serif!important}
+.archive-reaction-count{font:12px/1.2 system-ui,sans-serif!important;color:inherit!important}
+.archive-reaction-status{font-size:11px;opacity:.7}
+.archive-reaction-picker{display:flex;flex-wrap:wrap;align-items:center;gap:5px;max-width:min(100%,400px);width:max-content;margin-top:6px;padding:8px;border-radius:8px;background:#fffcf6;border:1px solid #c9c3b6;color:#252520;box-shadow:0 2px 10px #0001;z-index:3}
+.archive-reaction-credit{flex-basis:100%;font-size:11px!important;text-decoration:underline;text-align:right;color:inherit!important}
+.archive-reaction-chip:focus-visible,.archive-reaction-add:focus-visible{outline:2px solid #587b66;outline-offset:2px}
+@media(max-width:560px){.archive-reaction-picker{width:100%;box-sizing:border-box}.archive-reaction-picker .archive-reaction-chip{min-width:38px;min-height:38px}.archive-reaction-row{gap:5px}.archive-reactions{margin-top:.45rem}}
+
+body[data-page][data-file] .archive-reactions :is(.archive-reaction-add,.archive-reaction-chip){color:#342e28!important;background:#f9f7f1!important;border-color:#b6ada3!important;background-image:none!important}
+body[data-page][data-file] .archive-reactions .archive-reaction-chip.is-selected{color:#293f32!important;background:#dce8dd!important;border-color:#647769!important}
+body[data-page][data-file] .archive-reactions .archive-reaction-count{color:inherit!important;display:inline!important}
+
+body[data-page] .archive-reaction-add svg{display:block!important;flex:none!important;width:17px!important;height:17px!important;pointer-events:none}
+
+/* News-list reactions live in the right-hand column, without a separate row. */
+body[data-page=news] .r0>.row:has(>.archive-reactions):not([hidden]){
+ display:grid!important;grid-template-columns:minmax(0,1fr) fit-content(44%);
+ column-gap:clamp(8px,2vw,26px);row-gap:0;align-items:center;overflow:visible
+}
+body[data-page=news] .r0>.row:has(>.archive-reactions)>:is(label,h2,span){grid-column:1;min-width:0}
+body[data-page=news] .r0>.row>.archive-reactions{
+ grid-column:2;grid-row:1/span 3;align-self:center;justify-self:end;
+ max-width:100%;min-width:0;margin:0;overflow:visible
+}
+body[data-page=news] .r0>.row>.archive-reactions .archive-reaction-row{
+ flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;max-width:100%;padding:2px;
+}
+body[data-page=news] .r0>.row>.archive-reactions .archive-reaction-row>button{flex:none}
+body[data-page=news] .r0>.row>.archive-reactions .archive-reaction-row>.archive-reaction-add{order:-1}
+body[data-page=news] .r0>.row>.archive-reactions .archive-reaction-picker{
+ position:absolute;top:100%;right:0;width:max-content;max-width:min(400px,84vw);margin-top:5px;z-index:30;box-sizing:border-box
+}
+@media(max-width:560px){
+ body[data-page=news] .r0>.row:has(>.archive-reactions):not([hidden]){grid-template-columns:minmax(0,1fr) fit-content(42%);column-gap:8px}
+ body[data-page=news] .r0>.row>.archive-reactions .archive-reaction-row{gap:3px}
+ body[data-page=news] .r0>.row>.archive-reactions .archive-reaction-row .archive-reaction-chip{padding:2px 5px!important}
+ body[data-page=news] .r0>.row>.archive-reactions .archive-reaction-row .archive-reaction-chip img{width:22px!important;height:22px!important}
+}

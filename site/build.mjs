@@ -1,3 +1,4 @@
+import {reactionBuild} from './reactions.mjs'
 import {pushBuild} from './push-build.mjs'
 import {verifyScenes} from './layers.mjs'
 import {galleryImageNames,localGalleryVideos} from './gallery-media.mjs'
@@ -178,3 +179,4 @@ const replayRecords=localPreview&&fs.existsSync(replayPath)?JSON.parse(read(repl
 render(items,process.env.GITHUB_REPOSITORY||manifest.repository,{copy,design,extras,events,localPreview,feedbackForm:pending.feedbackForm,replayRecords})
 
 pushBuild(items,{localPreview})
+reactionBuild(items,{localPreview})
