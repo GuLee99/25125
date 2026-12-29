@@ -64,7 +64,7 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
  const entry=items.find(m=>m.id===file)
  const section=entry?files[names.indexOf(entry.section)]:files.includes(file)?file:''
  const scenes=Object.fromEntries(scopes(file,section).filter(k=>design.scenes?.[k]).map(k=>[k,design.scenes[k]]))
- const all={brand:`<header data-b="brand"><a href="index.html">${field('馆名')}</a><span>${field('页眉')}</span><div class="language-choice" role="group" aria-label="界面语言 / 언어"><button type="button" lang="zh-Hans" data-language="zh">中文</button><button type="button" lang="ko" data-language="ko" aria-label="切换至韩语 / 한국어">KR</button></div></header>`,
+ const all={brand:`<header data-b="brand"><a href="index.html">${field('馆名')}</a><span><a href="https://x.com/huoxiaqudeliyou" target="_blank" rel="noopener noreferrer" class="archive-contact">${field('页眉')}</a></span><div class="language-choice" role="group" aria-label="界面语言 / 언어"><button type="button" lang="zh-Hans" data-language="zh">中文</button><button type="button" lang="ko" data-language="ko" aria-label="切换至韩语 / 한국어">KR</button></div></header>`,
  ...(kind==='home'?{}:{menu:'<div class="menu" data-b="menu">'+names.map((n,i)=>'<a href="'+files[i]+'.html">'+field(files[i])+'</a>').join('')+'</div>'}),
  ...blocks,foot:`<footer data-b="foot">${field("页脚")}<a href="board.html">${field("留言板")}</a></footer>`}
  const body=Object.entries(all).map(([key,value])=>value.startsWith?.('<header data-b')||value.startsWith?.('<footer data-b')||value.startsWith?.('<div class="menu"')||value.startsWith?.('<a class="portal"')?value:`<section data-b="${key}" >${value.trim()}</section>`).join('')
