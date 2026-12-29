@@ -1164,3 +1164,13 @@ body[data-page] [data-push-controls] [hidden] {display:none!important}
 @media(max-width:600px), (max-width:960px) and (pointer:coarse) {
   body[data-page] [data-push-controls] button:not([hidden]) {display:block!important;width:100%;margin-right:0;}
 }
+
+/* Numeric archive kicker: wider tracking, an airy secondary heading. */
+body[data-page=home] .hero [data-sub="kicker"] {
+  font-size:clamp(16px,2.4vw,21px);line-height:1.55;
+  letter-spacing:.18em;text-indent:.18em;
+  font-variant-numeric:lining-nums tabular-nums;white-space:nowrap;
+}
+@media(max-width:600px) {
+  body[data-page=home] .hero [data-sub="kicker"] {font-size:clamp(16px,4.4vw,19px);letter-spacing:.16em;text-indent:.16em;}
+}
