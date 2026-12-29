@@ -1143,3 +1143,24 @@ body[data-page]:has([data-b=heading]>.entry-graph) [data-b=meta]>dl{border-top:0
  body[data-page] [data-b=meta]>dl.graph-compact-meta{position:relative;border-bottom:0!important;margin-bottom:0!important;padding-top:calc(.35em + var(--graph-clearance,0px));padding-bottom:.48em}
  body[data-page] [data-b=meta]>dl.graph-compact-meta::after{content:"";height:1px;position:absolute;left:0;right:calc(-1 * (clamp(245px,26vw,285px) + 20px));bottom:0;background:var(--line);pointer-events:none}
 }
+
+/* Web Push: identical high-contrast controls on desktop and mobile. */
+body[data-page] [data-push-controls] {width:100%;min-width:0;max-width:100%;box-sizing:border-box;padding:12px 0;color:#302b26}
+body[data-page] [data-push-controls] [data-push-sub-state] {display:block;color:#302b26;font-size:15px;font-weight:600;line-height:1.6;margin:0 0 8px}
+body[data-page] [data-push-controls] button:not([hidden]) {
+  display:inline-block!important;box-sizing:border-box;min-height:44px;max-width:100%;
+  margin:0 6px 8px 0;padding:10px 14px;border:1px solid #59534a!important;
+  background:#141414!important;background-image:none!important;color:#faf9f6!important;
+  opacity:1!important;text-shadow:none!important;border-radius:4px;clip-path:none;
+  box-shadow:none;font-weight:600;
+}
+body[data-page] [data-push-controls] button:not([hidden]):disabled {
+  background:#e9e6df!important;color:#514d45!important;border-color:#9e9587!important;cursor:not-allowed;
+}
+body[data-page] [data-push-controls] button:not([hidden]):not(:disabled):active {background:#403a32!important;color:#faf9f6!important}
+body[data-page] [data-push-controls] button:not([hidden]):focus-visible {outline:2px solid #765c37;outline-offset:2px}
+body[data-page] [data-push-controls] small {display:block;color:#514d45!important;border:0!important;padding:2px 0;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+body[data-page] [data-push-controls] [hidden] {display:none!important}
+@media(max-width:600px), (max-width:960px) and (pointer:coarse) {
+  body[data-page] [data-push-controls] button:not([hidden]) {display:block!important;width:100%;margin-right:0;}
+}
