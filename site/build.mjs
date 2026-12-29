@@ -1,3 +1,4 @@
+import {pushBuild} from './push-build.mjs'
 import {verifyScenes} from './layers.mjs'
 import {galleryImageNames,localGalleryVideos} from './gallery-media.mjs'
 import {attachmentRefs,attachmentResolver} from './attachments.mjs'
@@ -175,3 +176,5 @@ const replayPath=path.resolve(mediaRoot,'../../本地预览/棋谱.json')
 const approvedReplayPath='site/replay-records.json'
 const replayRecords=localPreview&&fs.existsSync(replayPath)?JSON.parse(read(replayPath)):fs.existsSync(approvedReplayPath)?JSON.parse(read(approvedReplayPath)):{}
 render(items,process.env.GITHUB_REPOSITORY||manifest.repository,{copy,design,extras,events,localPreview,feedbackForm:pending.feedbackForm,replayRecords})
+
+pushBuild(items,{localPreview})
