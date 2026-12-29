@@ -290,6 +290,12 @@ body:is([data-page="article"], [data-page="parallel"]) [data-write] strong {
   font-weight: 700;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-block: .3em .12em;
+  overflow-wrap: anywhere;
 }
 
 /* Local game detail embeds. */
