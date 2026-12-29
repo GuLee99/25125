@@ -1,3 +1,4 @@
+import {commentMarkup} from './comments.mjs'
 import {reactionMarkup} from './reactions.mjs'
 import {localise,defaults as copyDefaults} from './copy.mjs'
 import {scopes,buildReplayFrames,stoneFor} from './layers.mjs'
@@ -366,6 +367,6 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
  ${m.previewWarning?'<p>'+e(m.previewWarning)+'</p>':prose.body}`,...(sourceRows||!localPreview?{sources:`<h2>来源与日期说法</h2>
  ${sourceRows||'暂无可核对的来源'}
  `}:{}),...(matchDetail||remaining.length||!localPreview?{related:`${matchRelated}${remaining.length||!localPreview?'<h2>相关条目与反向链接</h2>'+(remaining.map(t=>'<p>'+link(t)+'</p>').join('')||'暂无'):''}
- `}:{}),feedback:reactionMarkup(m,true)+contribution(m),entrynav:entryPager(m)},dual?'parallel':'article')
+ `}:{}),feedback:reactionMarkup(m,true)+commentMarkup(m)+contribution(m),entrynav:entryPager(m)},dual?'parallel':'article')
  }
 }

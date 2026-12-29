@@ -1,3 +1,4 @@
+import {commentBuild} from './comments.mjs'
 import {reactionBuild} from './reactions.mjs'
 import {pushBuild} from './push-build.mjs'
 import {verifyScenes} from './layers.mjs'
@@ -180,3 +181,4 @@ render(items,process.env.GITHUB_REPOSITORY||manifest.repository,{copy,design,ext
 
 pushBuild(items,{localPreview})
 reactionBuild(items,{localPreview})
+commentBuild(items)
