@@ -1344,15 +1344,21 @@ body[data-page=news] .r0{--poster-columns:2}
  body[data-page=news] .news-poster-copy>span.poster-truncated{-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 78%,rgba(0,0,0,.57) 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 78%,rgba(0,0,0,.57) 100%)}
 }
 
-/* Phone covers use exactly two fixed heights, classified by actual text lines. */
+
+/* Phone covers: two fixed heights with a stronger visual difference. */
 @media(max-width:600px){
- body[data-page=news] a.news-poster-cover{height:154px!important;min-height:154px!important;max-height:154px!important;padding:12px!important}
- body[data-page=news] .row.poster-short a.news-poster-cover{height:106px!important;min-height:106px!important;max-height:106px!important}
- body[data-page=news] .news-poster-copy>span{-webkit-line-clamp:6}
+ body[data-page=news] a.news-poster-cover{height:170px!important;min-height:170px!important;max-height:170px!important;padding:12px!important}
+ body[data-page=news] .row.poster-short a.news-poster-cover{height:100px!important;min-height:100px!important;max-height:100px!important;padding-block:10px!important}
+ body[data-page=news] .news-poster-copy>span{-webkit-line-clamp:7}
  body[data-page=news] .row.poster-short .news-poster-copy>span{-webkit-line-clamp:4}
  body[data-page=news] .news-poster-copy>span.poster-truncated{-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 78%,rgba(0,0,0,.57) 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 78%,rgba(0,0,0,.57) 100%)}
+ body[data-page=news] .news-poster-info h2{height:2.9em!important;min-height:2.9em!important;max-height:2.9em!important;line-height:1.45!important;margin:0 0 4px!important;overflow:hidden}
+ body[data-page=news] .news-poster-info h2 a{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:inherit!important;max-height:2.9em;text-wrap:wrap!important}
+ body[data-page=news] .news-poster-info h2 a::before,body[data-page=news] .news-poster-info h2 a::after{line-height:inherit!important}
+ body[data-page=news] .news-poster-info h2 a.poster-title-truncated{-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 50%,rgba(0,0,0,.55) 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 50%,rgba(0,0,0,.55) 100%)}
+ body[data-page=news] .news-poster-bottom{height:29px!important;min-height:29px!important;max-height:29px!important;align-items:center}
+ body[data-page=news] .news-poster-bottom .archive-reaction-row{height:29px!important;max-height:29px!important;align-items:center}
 }
-
 /* Homepage mini timeline: separate multiple titles only on desktop. */
 @media(min-width:961px){
  body[data-page=home] .archive-today .today-events>li:not([hidden])~li:not([hidden]){border-top:1px solid color-mix(in srgb,var(--ink) 18%,transparent)!important;padding-top:.5em;margin-top:.5em}
@@ -1368,3 +1374,33 @@ body[data-page=news] .r0{--poster-columns:2}
 }
 
 @media(min-width:961px){body[data-page=news] .news-poster-info h2 a::before,body[data-page=news] .news-poster-info h2 a::after{line-height:inherit!important}}
+
+/* Mobile news feed: quiet, compact reaction pills rather than heavy boxes. */
+@media(max-width:600px){
+ body[data-page=news][data-file] .news-poster-bottom .archive-reaction-row{gap:3px!important;min-height:29px}
+ body[data-page=news][data-file] .news-poster-bottom .archive-reaction-row>.archive-reaction-add,
+ body[data-page=news][data-file] .news-poster-bottom .archive-reaction-row>.archive-reaction-chip{min-height:27px!important;min-width:27px!important;padding:2px 5px!important;border:0!important;border-radius:12px!important;box-shadow:none!important;background:#eae8e1!important;color:#514c43!important;gap:2px!important}
+ body[data-page=news][data-file] .news-poster-bottom .archive-reaction-row>.archive-reaction-add{background:transparent!important;padding:4px!important;color:#65615a!important}
+ body[data-page=news][data-file] .news-poster-bottom .archive-reaction-row>.archive-reaction-add svg{width:14px!important;height:14px!important}
+ body[data-page=news][data-file] .news-poster-bottom .archive-reaction-row>.archive-reaction-chip img{width:17px!important;height:17px!important;max-width:17px!important;border-radius:2px!important}
+ body[data-page=news][data-file] .news-poster-bottom .archive-reaction-row>.archive-reaction-chip .archive-reaction-count{font-size:10px!important;color:#514c43!important}
+ body[data-page=news][data-file] .news-poster-bottom .archive-reaction-row>.archive-reaction-chip.is-selected{background:#dce8dd!important;box-shadow:inset 0 0 0 1px #a5b8a6!important}
+}
+
+/* The poster, title and reaction strip are one quiet editorial card. */
+body[data-page=news] .news-poster-card{border:1px solid #d9d6ce!important;border-radius:8px!important;background:#faf9f6!important;overflow:visible!important;box-shadow:none!important}
+body[data-page=news] a.news-poster-cover{border:0!important;border-bottom:1px solid #d9d6ce!important;border-radius:7px 7px 0 0!important}
+body[data-page=news] .news-poster-info{padding:9px 10px 7px!important}
+body[data-page=news] .news-poster-bottom{margin-top:2px!important}
+@media(max-width:600px){
+ body[data-page=news] .news-poster-info{padding:7px 8px 5px!important}
+ body[data-page=news] .news-poster-card{border-radius:7px!important}
+ body[data-page=news] a.news-poster-cover{border-radius:6px 6px 0 0!important}
+}
+
+/* Mobile news-only pull-to-refresh, native swipes elsewhere are unaffected. */
+.news-pull-refresh[hidden]{display:none!important}
+@media(max-width:600px){
+ html:has(body[data-page=news]),body[data-page=news]{overscroll-behavior-y:contain}
+ body[data-page=news] .news-pull-refresh{position:fixed;z-index:100006;top:calc(var(--archive-masthead,48px) + 46px);left:50%;transform:translateX(-50%);max-width:90vw;padding:6px 14px;border:1px solid #d9d6ce!important;background:#faf9f6;color:#514c43;border-radius:20px;white-space:nowrap;font-size:12px;line-height:1.5;pointer-events:none;box-shadow:0 2px 6px #0001}
+}
