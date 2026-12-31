@@ -1404,3 +1404,8 @@ body[data-page=news] .news-poster-bottom{margin-top:2px!important}
  html:has(body[data-page=news]),body[data-page=news]{overscroll-behavior-y:contain}
  body[data-page=news] .news-pull-refresh{position:fixed;z-index:100006;top:calc(var(--archive-masthead,48px) + 46px);left:50%;transform:translateX(-50%);max-width:90vw;padding:6px 14px;border:1px solid #d9d6ce!important;background:#faf9f6;color:#514c43;border-radius:20px;white-space:nowrap;font-size:12px;line-height:1.5;pointer-events:none;box-shadow:0 2px 6px #0001}
 }
+
+/* All three menu labels fit on phones; let the ink wash's natural edges extend. */
+@media(max-width:600px){
+ body[data-page]>.menu[data-b=menu]{overflow:visible!important;padding-inline-start:4px!important}
+}
