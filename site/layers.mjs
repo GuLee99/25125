@@ -1337,3 +1337,29 @@ if(typeof document!=='undefined')for(const panel of document.querySelectorAll('.
  window.addEventListener('resize',scheduleGraph,{passive:true});panel.addEventListener('toggle',scheduleGraph);compact.addEventListener('change',scheduleGraph)
  layoutGraph()
 }
+
+
+// Homepage only: keep the end of each title together in both display languages.
+// Independent attributes preserve the original source text and translations.
+if(typeof document!=='undefined'&&document.body.dataset.page==='home'){
+ const keepTail=value=>{
+  const chars=Array.from(value.trimEnd());
+  if(chars.length<3)return value;
+  const last=chars.pop(),before=chars.pop();
+  return chars.join('')+before+'\u2060'+last;
+ };
+ for(const a of document.querySelectorAll('.archive-today .today-events>li>a')){
+  if(a.dataset.ko)a.dataset.todayKoBalanced=keepTail(a.dataset.ko);
+  if(a.dataset.zhTitle)a.dataset.todayZhBalanced=keepTail(a.dataset.zhTitle);
+  if(a.querySelector('.unbroken-end'))continue;
+  const walker=document.createTreeWalker(a,NodeFilter.SHOW_TEXT);
+  const nodes=[];while(walker.nextNode())if(walker.currentNode.data.trim()&&!walker.currentNode.parentElement.closest('small,[data-copy]'))nodes.push(walker.currentNode);
+  const node=nodes.at(-1);
+  if(!node)continue;
+  const match=node.data.match(/\S{2,3}\s*$/u);
+  if(!match)continue;
+  const remaining=node.splitText(match.index);
+  const span=document.createElement('span');span.className='unbroken-end';
+  remaining.replaceWith(span);span.append(remaining);
+ }
+}

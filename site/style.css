@@ -1423,3 +1423,31 @@ body[data-page=home]>a.portal>span{font-size:11px!important;line-height:1.4;text
  body[data-page=home]>a.portal h2{font-size:14px!important}
  body[data-page=home]>a.portal>span{display:none!important}
 }
+
+
+/* Home mini-axis typography and compact catalogue: balanced title lines. */
+body[data-page=home] .archive-today .today-axis>li .today-events>li>a{
+ text-wrap:balance!important;line-break:strict;overflow-wrap:normal;word-break:normal;
+}
+html[lang=ko] body[data-page=home] .archive-today .today-events>li>a[data-ko]::before{
+ text-wrap:balance!important;word-break:keep-all;overflow-wrap:break-word;
+}
+@media(min-width:601px){
+ body[data-page=home] .archive-today .today-axis>li .today-events>li{font-size:.87em;line-height:1.42}
+ body[data-page=home] .archive-today .today-axis>li:is([data-today-state=before],[data-today-state=after]) .today-events>li{font-size:.79em}
+ body[data-page=home] .archive-today .today-axis>li:is([data-today-state=before],[data-today-state=after]) .today-monthday{font-size:.86em}
+ body[data-page=home] .archive-today .today-axis>li[data-today-state=today] .today-monthday{font-size:1.11em}
+ body[data-page=home]>a.portal h2{font-size:18px!important}
+ body[data-page=home]>a.portal>span{font-size:12px!important}
+}
+@media(max-width:600px){
+ body[data-page=home]>a.portal h2{font-size:15px!important}
+}
+
+/* Keep translated pseudo-element title endings together as well. */
+html[lang=zh-Hans] body[data-page=home] .archive-today .today-events>li>a[data-today-zh-balanced]::before{
+ content:attr(data-today-zh-balanced);text-wrap:balance!important;line-break:strict;
+}
+html[lang=ko] body[data-page=home] .archive-today .today-events>li>a[data-today-ko-balanced]::before{
+ content:attr(data-today-ko-balanced);text-wrap:balance!important;word-break:keep-all;
+}
