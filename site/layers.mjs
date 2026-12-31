@@ -249,7 +249,8 @@ export function updateTodayArchive(doc,now=new Date()){
   if(item.dataset.todayState!==state)item.dataset.todayState=state
   if(state){
    const entries=[...item.querySelectorAll('.today-events > li')]
-   const selected=chooseTodayEvents(entries,date+'|'+item.dataset.todayDate)
+   const limit=doc.defaultView?.matchMedia?.('(max-width:600px)').matches?1:3
+   const selected=chooseTodayEvents(entries,date+'|'+item.dataset.todayDate,limit)
    for(const entry of entries)entry.hidden=!selected.has(entry)
   }
   if(state==='today')item.setAttribute('aria-current','date')
@@ -273,6 +274,7 @@ if(typeof window!=='undefined'&&document.querySelector('[data-today-archive],[da
  const refreshToday=()=>updateTodayArchive(document)
  refreshToday()
  window.addEventListener('pageshow',refreshToday)
+ window.matchMedia('(max-width:600px)').addEventListener('change',refreshToday)
  document.addEventListener('visibilitychange',refreshToday)
  window.setInterval(refreshToday,60000)
 }

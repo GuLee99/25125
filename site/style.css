@@ -1352,3 +1352,19 @@ body[data-page=news] .r0{--poster-columns:2}
  body[data-page=news] .row.poster-short .news-poster-copy>span{-webkit-line-clamp:4}
  body[data-page=news] .news-poster-copy>span.poster-truncated{-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 78%,rgba(0,0,0,.57) 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 78%,rgba(0,0,0,.57) 100%)}
 }
+
+/* Homepage mini timeline: separate multiple titles only on desktop. */
+@media(min-width:961px){
+ body[data-page=home] .archive-today .today-events>li:not([hidden])~li:not([hidden]){border-top:1px solid color-mix(in srgb,var(--ink) 18%,transparent)!important;padding-top:.5em;margin-top:.5em}
+}
+
+/* Desktop four-column feed stays on a strict row grid, including title and reaction space. */
+@media(min-width:961px){
+ body[data-page=news] .news-poster-info h2{height:2.8em!important;min-height:2.8em!important;max-height:2.8em!important;line-height:1.4!important;margin:0 0 7px!important;overflow:hidden}
+ body[data-page=news] .news-poster-info h2 a{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:inherit!important;max-height:2.8em;text-wrap:wrap!important}
+ body[data-page=news] .news-poster-info h2 a.poster-title-truncated{-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 50%,rgba(0,0,0,.55) 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 50%,rgba(0,0,0,.55) 100%)}
+ body[data-page=news] .news-poster-bottom{height:38px!important;min-height:38px!important;max-height:38px!important;align-items:center}
+ body[data-page=news] .news-poster-bottom .archive-reaction-row{height:38px!important;max-height:38px!important;align-items:center}
+}
+
+@media(min-width:961px){body[data-page=news] .news-poster-info h2 a::before,body[data-page=news] .news-poster-info h2 a::after{line-height:inherit!important}}

@@ -78,13 +78,15 @@ function balanceNewsPosters(){
    posterList.replaceChildren(...posterColumns);posterList.classList.add('news-poster-balanced')
   }
   const piles=Array.from({length:count},()=>[]),sizes=Array(count).fill(0)
-  visible.forEach((row,i)=>{const col=sizes.indexOf(Math.min(...sizes));piles[col].push(row);sizes[col]+=heights[i]||250})
+  visible.forEach((row,i)=>{const col=count===4?i%count:sizes.indexOf(Math.min(...sizes));piles[col].push(row);sizes[col]+=heights[i]||250})
   piles[0].push(...hidden)
   posterColumns.forEach((col,i)=>col.replaceChildren(...piles[i]))
   requestAnimationFrame(()=>{
    for(const row of visible){
     const span=row.querySelector('.news-poster-copy>span:not([hidden])')
     if(span)span.classList.toggle('poster-truncated',(count===4||phone)&&(span.scrollHeight>span.clientHeight+1||span.textContent.trim().endsWith('…')))
+    const title=row.querySelector('.news-poster-info h2 a')
+    if(title)title.classList.toggle('poster-title-truncated',count===4&&title.scrollHeight>title.clientHeight+Math.max(2,parseFloat(getComputedStyle(title).lineHeight)*.3))
    }
   })
  })
