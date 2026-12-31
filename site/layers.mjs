@@ -910,7 +910,48 @@ if(typeof document!=='undefined'){
  }
 }
 
+// News illustrations are compact previews; the original image remains unchanged.
+export function articleImagePreviews(doc,win){
+ const body=doc.body
+ if(body?.dataset.section!=="news"||!["article","parallel"].includes(body.dataset.page))return
+ const selector=":is([data-b=body],[data-b=original],[data-b=translation],[data-b=notes]) [data-write] img[src]"
+ const scope="body[data-section=news]:is([data-page=article],[data-page=parallel])"
+ const style=doc.createElement("style")
+ style.textContent=`
+ ${scope} .article-photo-preview{display:block!important;width:auto!important;height:auto!important;max-width:min(100%,240px)!important;max-height:180px!important;object-fit:contain!important;cursor:zoom-in;vertical-align:top}
+ ${scope} .article-photo-preview:focus-visible{outline:2px solid var(--ink,#143f34);outline-offset:3px}
+ ${scope} .article-preview-tile{display:inline-flex!important;flex:0 1 240px!important;flex-direction:column;align-items:flex-start;vertical-align:top;max-width:min(100%,240px)!important;margin:6px 10px 6px 0!important;padding:0;box-sizing:border-box}
+ ${scope} .article-image-row>.article-preview-tile{margin:0!important}
+ ${scope} .article-preview-tile figcaption{max-width:100%;overflow-wrap:anywhere}
+ @media(max-width:600px){
+  ${scope} .article-photo-preview{max-width:min(100%,42vw)!important;max-height:148px!important}
+  ${scope} .article-preview-tile{max-width:min(100%,42vw)!important;flex-basis:42vw!important;margin-right:6px!important}
+ }
+ ${scope} [contenteditable=true] .article-photo-preview{cursor:default}
+ `
+ doc.head.append(style)
+ for(const img of doc.querySelectorAll(selector)){
+  if(img.closest(".reaction,.reactions,[data-reaction],.reaction-stickers,.archive-replay,.archive-zoom")||img.matches(".emoji,.emoticon,[data-emoji]")||/emoji|emoticon|reaction-stickers|face\.t\.sinajs\.cn/i.test(img.getAttribute("src")||""))continue
+  img.classList.add("article-photo-preview")
+  const tile=img.closest("figure,.local-attachment-image")
+  if(tile&&!tile.querySelector("video,iframe")&&tile.querySelectorAll("img").length===1)tile.classList.add("article-preview-tile")
+  if(!img.closest("a")){img.tabIndex=0;img.setAttribute("role","button")}
+  img.setAttribute("aria-label",(img.alt?img.alt+" · ":"")+"查看原图 / 원본 이미지 보기")
+  const open=e=>{
+   if(img.closest("[contenteditable=true]"))return
+   let url
+   try{url=new URL(img.currentSrc||img.src,doc.baseURI)}catch{return}
+   if(!["http:","https:"].includes(url.protocol))return
+   e.preventDefault();e.stopPropagation()
+   win.open(url.href,"_blank","noopener,noreferrer")
+  }
+  img.addEventListener("click",open)
+  img.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")open(e)})
+ }
+}
+
 if(typeof document!=='undefined'){
+ articleImagePreviews(document,window)
  for(const link of document.querySelectorAll('.menu a')){
   if(link.getAttribute('href')===(document.body.dataset.section||document.body.dataset.page)+'.html')link.setAttribute('aria-current','page')
  }

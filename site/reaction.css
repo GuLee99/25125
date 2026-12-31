@@ -1,5 +1,5 @@
 .archive-reactions{display:block!important;position:relative;grid-column:1/-1;min-width:0;margin:.5rem 0 .1rem;font-family:inherit;color:inherit;letter-spacing:normal;line-height:1.2}
-.archive-reactions-detail{margin:1.2rem 0}
+.archive-reactions-detail{margin:.45rem 0 .35rem;grid-column:1;grid-row:auto;align-self:start;justify-self:start;max-width:100%}
 .archive-reaction-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .archive-reaction-label{font-size:.86rem;opacity:.8;margin-inline-end:3px}
 .archive-reaction-chip,.archive-reaction-add{appearance:none!important;display:inline-flex!important;align-items:center;justify-content:center;gap:4px;min-height:36px;min-width:36px;padding:3px 8px!important;margin:0!important;border:1px solid color-mix(in srgb,currentColor 26%,transparent)!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;color:inherit!important;cursor:pointer;line-height:1!important}

@@ -188,6 +188,38 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
  }
  const searchControl='<label class="news-search"><span data-interface="zh">搜索新闻</span><span data-interface="ko" lang="ko" hidden>뉴스 검색</span><input type="search" name="q" maxlength="100" autocomplete="off" placeholder="标题、人物、关键词、日期…" data-placeholder-ko="제목, 인물, 키워드, 날짜…" enterkeyhint="search"></label>'
  const mediaKind=m=>/^(古力抖音|视频索引)$/.test(m.type)?'video':'text'
+
+ // News cards: take a genuine existing introductory paragraph, never invent a summary.
+ const posterText=html=>String(html||'').replace(/<br\s*\/?\s*>/gi,' ').replace(/<[^>]*>/g,'').replace(/&(?:nbsp|#160);/gi,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/\s+/g,' ').trim()
+ function posterSummary(m,lang){
+  const groups=String(m.html||'').split(/(?=<h2\b)/i), candidates=[]
+  for(const group of groups){
+   const heading=posterText(group.match(/^<h2\b[^>]*>([\s\S]*?)<\/h2>/i)?.[1]||'')
+   if(/注释|주석|来源|출처|相关条目|관련 항목|图注|사진 설명|附图|附件|资料索引|编者注|영상|拍摄/i.test(heading))continue
+   const plainGroup=group.replace(/<blockquote\b[^>]*>[\s\S]*?<\/blockquote>/gi,'')
+   for(const p of plainGroup.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)){
+    const intro=p[1].match(/<em\b[^>]*>([\s\S]*?)<\/em>/i)?.[1]
+    const value=posterText(intro||p[1]);if(value.length<18||/^(原文链接|原报道署名|原文出处|来源[:：]|出处[:：]|署名[:：]|原文作者|기사 원문|원문 출처|출처[:：]|저자[:：]|原文日期|日期[:：]|https?:\/\/)/i.test(value))continue
+    const han=(value.match(/\p{Script=Han}/gu)||[]).length,hangul=(value.match(/\p{Script=Hangul}/gu)||[]).length;
+    if(lang==='ko'?hangul<5||hangul<han:han<5||han<hangul)continue
+    const score=(/<em\b/i.test(p[1])?8:0)+(/全文摘要|전체 요약|概要|내용 요약|摘要|요약|译文|번역/i.test(heading)?4:0)
+    candidates.push({value,score})
+   }
+  }
+  candidates.sort((a,b)=>b.score-a.score)
+  let value=lang==='zh'&&typeof m.timeline_note==='string'&&m.timeline_note.trim()&&/\p{Script=Han}/u.test(m.timeline_note)?m.timeline_note.trim():candidates[0]?.value|| (lang==='ko'?koTitle(m):translatedTitle(m)||m.title)
+  value=String(value||m.title||m.id).trim()
+  const max=lang==='ko'?125:85,chars=Array.from(value)
+  if(chars.length>max){const prefix=chars.slice(0,max).join(''),cut=Math.max(prefix.lastIndexOf('。'),prefix.lastIndexOf('！'),prefix.lastIndexOf('？'),prefix.lastIndexOf('. '),prefix.lastIndexOf('，'),prefix.lastIndexOf('；'))
+   value=(cut>=max*.6?prefix.slice(0,cut+1):prefix)+'…'
+  }
+  return value
+ }
+ function newsPoster(m){
+  const zh=posterSummary(m,'zh'),ko=posterSummary(m,'ko')
+  const tone=['paper','sage','wheat','mist'][Number(m.id.slice(-4))%4]||'paper'
+  return '<article class="news-poster-card"><a class="news-poster-cover tone-'+tone+'" href="'+e(m.id)+'.html" aria-label="'+e(displayTitle(m))+'"><div class="news-poster-copy"><span lang="zh-Hans" data-interface="zh">'+e(zh)+'</span><span lang="ko" data-interface="ko" hidden>'+e(ko)+'</span></div></a><div class="news-poster-info"><h2>'+link(m)+'</h2><div class="news-poster-bottom">'+reactionMarkup(m)+'</div></div></article>'
+ }
  const rowMeta=m=>{
   const label=tokens([m.date,m.type]), detail=tokens([...new Set([m.event,m.round])],'　')
   return (label?`<label>${label}</label>`:'')+`<h2>${link(m)}</h2>`+(detail?`<span>${detail.replace(/第\s*(\d+)\s*局/g, "第 $1 局")}</span>`:'')
@@ -198,7 +230,7 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
  ${Object.entries(fields).map(([k,l])=>`<label>${l}<select name="${k}">${i===0&&k==='type'?'<option value="text-only">仅文字</option><option value="all" selected>全部</option>':'<option value="">全部</option>'}${options(k).map(x=>`<option>${e(x)}</option>`).join('')}</select></label>`).join('')}
  ${i===2?'<label>时间顺序<select name="order"><option value="">正序</option><option value="desc">倒序</option></select></label>':''}<button type="reset">清除筛选</button></form>`,count:'<p role="status"></p>',list:`
  <section class="rows r${i}${axis?' archive-axis':''}"${axis?' aria-label="按日期排列的事件时间轴"':''}>${(i===1?list.flatMap(m=>(m.galleryImages||[]).map(src=>({...m,thumbnail:src,photoIndex:m.galleryImages.indexOf(src)}))):list).map(m=>`<div class="row" data-simplified="${simplified(m)}"${axis?` data-axis-id="${m.id}" data-stone="${stoneFor(m.id,m.type==='对局',m.timeline_note,replayRecords[m.id],m.status)}" data-axis-priority="${axisPriority(m)}"`:''} data-event="${m.eventId}" data-round="${m.roundRefs.map(r=>r.id).join(' ')}" data-day="${m.date}"${i===0?searchFields(m)+' data-media="'+mediaKind(m)+'"':''} ${Object.keys(fields).map(k=>'data-'+k+'="'+e(val(m,k))+'"').join(' ')}>
- ${axis?axisEntry(m):i===1?galleryCard(m):rowMeta(m)+reactionMarkup(m)}</div>`).join('')}</section>${axis&&!list.length?'<p class="axis-empty">时间轴还没有事件。在 Obsidian 写一篇时间线笔记并保存，就会按发生日期排在这里。</p>':''}<script type="module" src="filters.mjs?v=${filtersVersion}"></script>`})
+ ${axis?axisEntry(m):i===1?galleryCard(m):newsPoster(m)}</div>`).join('')}</section>${axis&&!list.length?'<p class="axis-empty">时间轴还没有事件。在 Obsidian 写一篇时间线笔记并保存，就会按发生日期排在这里。</p>':''}<script type="module" src="filters.mjs?v=${filtersVersion}"></script>`})
  })
 
  const isMatch=m=>m.section==='时间线'&&m.type==='对局'
@@ -361,12 +393,13 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
  delete prose.translation
  }
  page(m.id,displayTitle(m),{back:`<div class="archive-back-row"><a class="archive-back" href="${files[i]}.html"><span class="archive-back-arrow" aria-hidden="true">←</span> 返回${field(files[i])}</a><span class="archive-entry-id">${m.id}</span>${tag(m)}</div>`,heading:`<h1${translatedTitle(m)?' class="foreign-report-title"':' data-title'}${titleAttrs(m)}>${titleBody(m,true)}</h1>
+ ${reactionMarkup(m,true)}
  ${m.example?'<p class="warning">示例条目，仅演示归档格式，不作史料引用。</p>':''}
  ${graphForEntry(m)}`,...(metaRows||!localPreview||matchDetail?{meta:`${metaRows?`<dl>${metaRows}</dl>`:''}${matchDetail?`<div data-b="record" class="detail-record">${matchRecord(m)}</div>`:''}`}:{}),...prose,body:`
  ${i===1?(m.galleryImages||[]).filter(src=>!m.html.includes('src="'+src+'"')&&!m.html.includes('poster="'+src+'"')).map(src=>`<figure><img loading="lazy" src="${e(src)}" alt="${e(m.title)}"></figure>`).join(''):''}
  ${m.previewWarning?'<p>'+e(m.previewWarning)+'</p>':prose.body}`,...(sourceRows||!localPreview?{sources:`<h2>来源与日期说法</h2>
  ${sourceRows||'暂无可核对的来源'}
  `}:{}),...(matchDetail||remaining.length||!localPreview?{related:`${matchRelated}${remaining.length||!localPreview?'<h2>相关条目与反向链接</h2>'+(remaining.map(t=>'<p>'+link(t)+'</p>').join('')||'暂无'):''}
- `}:{}),feedback:reactionMarkup(m,true)+commentMarkup(m)+contribution(m),entrynav:entryPager(m)},dual?'parallel':'article')
+ `}:{}),feedback:commentMarkup(m)+contribution(m),entrynav:entryPager(m)},dual?'parallel':'article')
  }
 }

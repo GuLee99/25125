@@ -54,6 +54,42 @@ function matchesSearch(row,terms){
  const {keys,body}=searchable.get(row)
  return terms.every(term=>keys.some(key=>key.includes(term))||body.includes(term)||keys.some(key=>near(key,term)))
 }
+// Balance successive news posters left-to-right while retaining the original news order for filtering.
+const posterList=document.querySelector('body[data-page=news] .r0')
+let posterColumns=null,posterFrame=0
+function balanceNewsPosters(){
+ if(!posterList)return
+ cancelAnimationFrame(posterFrame)
+ posterFrame=requestAnimationFrame(()=>{
+  const visible=rows.filter(row=>!row.hidden),hidden=rows.filter(row=>row.hidden)
+  const count=Number(getComputedStyle(posterList).getPropertyValue('--poster-columns'))===4?4:2
+  const phone=matchMedia('(max-width:600px)').matches
+  if(phone){
+   const short=visible.map(row=>{
+    const span=row.querySelector('.news-poster-copy>span:not([hidden])')
+    return span?span.scrollHeight<=parseFloat(getComputedStyle(span).lineHeight)*4+1:false
+   })
+   visible.forEach((row,i)=>row.classList.toggle('poster-short',short[i]))
+  }
+  const heights=visible.map(row=>row.getBoundingClientRect().height+20)
+  if(!posterColumns||posterColumns.length!==count){
+   posterColumns=Array.from({length:count},()=>document.createElement('div'))
+   for(const col of posterColumns)col.className='news-poster-column'
+   posterList.replaceChildren(...posterColumns);posterList.classList.add('news-poster-balanced')
+  }
+  const piles=Array.from({length:count},()=>[]),sizes=Array(count).fill(0)
+  visible.forEach((row,i)=>{const col=sizes.indexOf(Math.min(...sizes));piles[col].push(row);sizes[col]+=heights[i]||250})
+  piles[0].push(...hidden)
+  posterColumns.forEach((col,i)=>col.replaceChildren(...piles[i]))
+  requestAnimationFrame(()=>{
+   for(const row of visible){
+    const span=row.querySelector('.news-poster-copy>span:not([hidden])')
+    if(span)span.classList.toggle('poster-truncated',(count===4||phone)&&(span.scrollHeight>span.clientHeight+1||span.textContent.trim().endsWith('…')))
+   }
+  })
+ })
+}
+if(posterList){window.addEventListener('resize',balanceNewsPosters,{passive:true});document.fonts?.ready.then(balanceNewsPosters);document.addEventListener('archive-language',balanceNewsPosters)}
 function update(){
  const params=new URLSearchParams(new FormData(form))
  for(const k of [...params.keys()])if(!params.get(k))params.delete(k)
@@ -93,6 +129,7 @@ function update(){
  status.dataset.zhCount=status.textContent
  status.dataset.koCount=count?'총 '+count+'건':terms.length?'검색 결과가 없습니다. 검색어를 줄이거나 필터를 조정해 주세요.':'조건에 맞는 항목이 없습니다. 필터를 조정해 주세요.'
  document.dispatchEvent(new Event('archive-options'))
+ balanceNewsPosters()
 }
 for(const el of form.elements){
  if(!el.name||el===roundSelect)continue
