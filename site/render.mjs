@@ -86,7 +86,7 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
  const currentSummary=m=>String(m.timeline_note||'').trim()||String(m.html?.match(/<p[^>]*>([\s\S]*?)<\/p>/)?.[1]||'').replace(/<[^>]+>/g,'').trim().slice(0,120)
  const currentMedia=m=>{
   const v=m.today_preview,p=m.today_preview_poster
-  return typeof v==='string'&&typeof p==='string'&&/^GL-\d{4,}-[A-Za-z0-9_-]+\.mp4$/.test(v)&&/^GL-\d{4,}-[A-Za-z0-9_-]+\.jpe?g$/.test(p)&&fs.existsSync('dist/'+v)&&fs.existsSync('dist/'+p)?galleryVideo(p,v,m.title).replace('preload="metadata"','preload="none"'):''
+  return typeof v==='string'&&typeof p==='string'&&/^GL-\d{4,}-[A-Za-z0-9_-]+\.mp4$/.test(v)&&/^GL-\d{4,}-[A-Za-z0-9_-]+\.jpe?g$/.test(p)&&fs.existsSync('dist/'+v)&&fs.existsSync('dist/'+p)?galleryVideo(p,v,m.title).replace('preload="metadata"','preload="none"').replace('<video ',m.id==='GL-0813'&&m.today_preview_autoplay===true?'<video data-gu-current-autoplay ': '<video '):''
  }
  const recentNews=todayEntries.filter(m=>m.section==='新闻与报道').reverse()
  fs.writeFileSync('dist/widgets.json',JSON.stringify(widgetFeed(items,{titleKo:koTitle,titleZh:m=>translatedTitle(m)||m.title,hasAsset:f=>fs.existsSync('dist/'+f)}),null,2)+'\n')
@@ -356,7 +356,7 @@ export function render(items,repo,{copy,design,extras,events,localPreview=false,
  const sourceRows=m.sources.filter(s=>present(s.url)&&/^https?:\/\//.test(s.url)).map(s=>`<p class="bare-source"><a href="${e(s.url)}">${e(siteName(s.url))}</a></p>`).join('')
  if(matchDetail)m.html=m.html.replace(/(<h2\b[^>]*>)事件经过(<\/h2>)/,'$1赛果$2')
  if(m.galleryVideos){
-  m.html=m.html.replace(/<img\b[^>]*\bsrc="([^"]+)"[^>]*>/g,(tag,src)=>m.galleryVideos[src]?galleryVideo(src,m.galleryVideos[src],m.title):tag)
+  m.html=m.html.replace(/<img\b[^>]*\bsrc="([^"]+)"[^>]*>/g,(tag,src)=>m.galleryVideos[src]?galleryVideo(src,m.galleryVideos[src],m.title).replace('<video ',m.id==='GL-0813'&&m.galleryVideos[src]==='GL-0813-school-video.mp4'&&m.today_preview_autoplay===true?'<video autoplay ': '<video '):tag)
  }
  // Distinguish the two principal editorial sections from ordinary green subheadings.
  if(m.section==='新闻与报道')m.html=m.html.replace(/<strong>([^<>]{1,80})<\/strong>/g,(tag,label)=>{

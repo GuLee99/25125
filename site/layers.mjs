@@ -210,7 +210,17 @@ export function updateCurrentArchive(doc,now=new Date()){
  let count=0
  for(const item of entries){
   item.hidden=item.dataset.currentDate<first||item.dataset.currentDate>date
-  if(!item.hidden)count++
+  if(!item.hidden){
+   count++
+   const video=item.querySelector?.('video[data-gu-current-autoplay]')
+   if(video&&!video.dataset.autoplayTried){
+    video.dataset.autoplayTried='1'
+    video.play?.()?.catch?.(()=>{})
+   }
+  }else{
+   const video=item.querySelector?.('video[data-gu-current-autoplay]')
+   if(video&&!video.paused)video.pause?.()
+  }
  }
  block.hidden=!count
  return count
